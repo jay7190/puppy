@@ -3,10 +3,17 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+# Versioned API under /api/v1/
+v1_patterns = [
+    path('accounts/', include('apps.accounts.urls')),
+    path('', include('apps.puppies.urls')),
+    path('', include('apps.enquiries.urls')),
+    path('', include('apps.content.urls')),
+]
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('core.urls')),
-    path('api-auth/', include('rest_framework.urls')),
+    path('api/v1/', include(v1_patterns)),
 ]
 
 if settings.DEBUG:

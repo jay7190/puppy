@@ -135,3 +135,30 @@ Rehearse and record: Click through the live site yourself, then record the Loom 
 - `.env.example` templates for both frontend and backend.
 - Comprehensive `README.md` containing architecture, local setup instructions, Docker setup, API tables, and Loom recording script.
 - Live verified servers running on `http://127.0.0.1:5173/` and `http://127.0.0.1:8000/`.
+
+
+---
+
+## Phase 1: Modular Backend Architecture & API v1 (Completed)
+
+### Implemented Apps:
+1. `apps/accounts`:
+   - `UserProfile` model with roles: `admin` and `staff`.
+   - Permissions: `IsAdminOrStaff` and `CanDeletePermission` (enforces requirement that staff cannot DELETE puppies or content).
+   - SimpleJWT authentication endpoints at `/api/v1/accounts/token/` and `/api/v1/accounts/token/refresh/`.
+2. `apps/puppies`:
+   - `Breed` (name, slug, description, origin, is_popular, icon_url).
+   - `Puppy` (slug, breed, gender, age_months, color, description, origin local/imported, status available/reserved/sold, is_featured, has_video, video, health_info, price_aed).
+   - `PuppyImage` (image, image_url, is_primary, caption).
+   - Filters: `breed`, `gender`, `origin`, `status`, `is_featured`, `min_price`, `max_price`, `min_age`, `max_age`, search & ordering.
+3. `apps/enquiries`:
+   - `Enquiry` (name, phone, email, breed_interest, puppy, message, source, status, admin_notes).
+   - Rate limiting: `EnquiryRateThrottle` (5 req/min/IP).
+   - Honeypot: Anti-spam bot trap via hidden `website` field.
+   - Admin CSV export at `/api/v1/enquiries/export_csv/`.
+4. `apps/content`:
+   - `Testimonial`, `GalleryItem`, `FAQ` (categorized: adoption, health, delivery, general), and `SiteSettings` singleton.
+5. Management command `seed_data`:
+   - 6 Breeds, 15 Puppies, 5 Testimonials, 8 Gallery Items, 12 FAQs, 1 Demo Admin (`admin` / `Admin@123`), 1 Demo Staff (`staff` / `Staff@123`).
+6. Automated Unit Tests:
+   - 10 tests ran and passed (10/10 OK) in `apps.puppies.tests` and `apps.enquiries.tests`.
