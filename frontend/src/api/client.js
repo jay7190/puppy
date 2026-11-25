@@ -72,4 +72,22 @@ export const updateEnquiry = (id, data) => api.patch(`/enquiries/${id}/`, data);
 export const deleteEnquiry = (id) => api.delete(`/enquiries/${id}/`);
 export const exportEnquiriesCSV = () => `${API_BASE_URL}/enquiries/export_csv/`;
 
+// Content Management Endpoints
+export const createTestimonial = (data) => api.post('/testimonials/', data);
+export const updateTestimonial = (id, data) => api.patch(`/testimonials/${id}/`, data);
+export const deleteTestimonial = (id) => api.delete(`/testimonials/${id}/`);
+
+export const createGalleryItem = (data) => api.post('/gallery/', data);
+export const updateGalleryItem = (id, data) => api.patch(`/gallery/${id}/`, data);
+export const deleteGalleryItem = (id) => api.delete(`/gallery/${id}/`);
+
+export const createFAQ = (data) => api.post('/faqs/', data);
+export const updateFAQ = (id, data) => api.patch(`/faqs/${id}/`, data);
+export const deleteFAQ = (id) => api.delete(`/faqs/${id}/`);
+
+export const updateSiteSettings = (data) => api.put('/settings/', data);
+
+export const createPuppyImage = (data) => api.post('/puppy-images/', data);
+export const deletePuppyImage = (id) => api.delete(`/puppy-images/${id}/`);
+
 export default api;

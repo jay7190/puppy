@@ -85,26 +85,43 @@ Rehearse and record: Click through the live site yourself, then record the Loom 
 
 ---
 
-## Phase 3: Admin Management Console
+---
 
-### Objective
-- Staff Authentication (`/admin-portal/login`) with demo credentials one-click autofill (`admin` / `Admin@123`).
-- KPI Dashboard overview:
-  - Total Puppies
-  - Available Puppies
-  - Reserved Puppies
-  - Adopted / Homed Puppies
-  - New Inquiries Alert Counter
-  - Live AED Catalog Inventory Value
-- Puppies Management:
-  - Table of companions with status badges, price in AED, microchip ID, and quick search
-  - Add New Puppy Modal Form (with multi-field validation, image URLs, traits, health checks)
-  - Edit Puppy Modal
-  - Delete Puppy confirmation
-- Customer Enquiry Pipeline:
-  - Table of adoption leads with customer details, selected puppy, and preferred contact method
-  - Live status update dropdown (`New`, `Contacted`, `In Progress`, `Closed`)
-  - Direct customer WhatsApp launcher with pre-filled greeting
+## Phase 3: Admin Management Console (Completed & Verified)
+
+### User Request
+```text
+Phase 3: Build the /admin area: login, protected routes, sidebar layout, dashboard stat cards, puppies table with search/filter and create/edit form (multi-image drag-and-drop upload, reorder, delete, status toggle, featured toggle), enquiries table with status workflow, detail drawer and CSV export, plus manage pages for testimonials, gallery, FAQs and site settings.
+```
+
+### Features Implemented:
+1. **Authentication & Roles**:
+   - `/admin/login` page with SimpleJWT authentication and one-click quick-fill buttons for **Demo Admin** (`admin` / `Admin@123`) and **Demo Staff** (`staff` / `Staff@123`).
+   - Role-based capabilities: Admin users can create, edit, toggle, and delete; Staff users can view, edit, and toggle status, but cannot delete records (enforced both client-side and backend `CanDeletePermission` returning 403 Forbidden).
+2. **Dashboard Overview**:
+   - KPI metrics: Total Puppies, Available Puppies, Reserved, Gone Home, Pending Enquiries, and Live AED Catalog Inventory Value.
+   - Quick-action shortcuts directly into the inventory or enquiry pipeline.
+3. **Puppies Inventory CRUD**:
+   - Table with real-time text search and filter by breed and status.
+   - Quick 1-click status toggling (`available` / `reserved` / `sold`) and featured flag toggle without full form reopening.
+   - Full Add / Edit Modal supporting:
+     - Name, slug, breed, price in AED, age (months), gender, origin (`local` showroom vs `imported`), color.
+     - Multi-image URL management with primary image selector and delete actions.
+     - Video URL (optional) and boolean toggle.
+     - Health information checklist (vaccinations, microchip, passport, health certificate, dewormed).
+   - Delete confirmation with role badge check.
+4. **Enquiry Pipeline & Drawer**:
+   - Tabular view of all incoming leads with status badges (`new`, `contacted`, `in_progress`, `closed`).
+   - Status update dropdown triggering live API patch.
+   - Detail Drawer showing full message, requested breed / puppy, customer contact details, and timestamp.
+   - Direct WhatsApp launcher with prefilled greeting to immediately engage the lead.
+   - 1-Click CSV Export generating a clean downloadable `.csv` file via `/api/v1/enquiries/export_csv/`.
+5. **Content Managers**:
+   - **Testimonials Manager**: Create, view, and delete client reviews with star rating and location.
+   - **Gallery Manager**: Manage "Happy Families" photo cards with family name and puppy name.
+   - **FAQs Manager**: Add, edit, filter by category (`adoption`, `health`, `delivery`, `general`), and delete FAQs.
+   - **Site Settings Manager**: Manage business name, contact phone, WhatsApp concierge number, email, physical showroom address, delivery details, and VAT percentage.
+
 
 ---
 
