@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  Heart, ShieldCheck, Award, CheckCircle2, ArrowLeft, MessageCircle, 
-  MapPin, Calendar, Activity, Check, Sparkles, AlertCircle, Share2, 
-  Phone, Video, Maximize2, CheckCheck
-} from 'lucide-react';
 import { getPuppy, getRelatedPuppies } from '../api/client';
 import siteConfig from '../config/siteConfig';
 import SEOHead from '../components/common/SEOHead';
 import EnquiryModal from '../components/forms/EnquiryModal';
-import LightboxGallery from '../components/puppies/LightboxGallery';
-import PuppyCard from '../components/puppies/PuppyCard';
+
+function PawIcon({ className = "size-4 text-toffee" }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M32 30.5c-7.6 0-15.6 8.3-15.6 15.5 0 5.4 4.2 8.3 9.2 8.3 2.6 0 4.5-1.1 6.4-1.1s3.8 1.1 6.4 1.1c5 0 9.2-2.9 9.2-8.3 0-7.2-8-15.5-15.6-15.5zM19.28 26.71C21.07 30.08 20.42 33.92 17.84 35.29C15.25 36.67 11.71 35.05 9.92 31.69C8.13 28.32 8.78 24.48 11.36 23.11C13.95 21.73 17.49 23.35 19.28 26.71ZM29.62 15.64C30.32 19.62 28.46 23.26 25.47 23.79C22.48 24.32 19.48 21.53 18.78 17.56C18.08 13.58 19.94 9.94 22.93 9.41C25.92 8.88 28.92 11.67 29.62 15.64ZM45.22 17.56C44.52 21.53 41.52 24.32 38.53 23.79C35.54 23.26 33.68 19.62 34.38 15.64C35.08 11.67 38.08 8.88 41.07 9.41C44.06 9.94 45.92 13.58 45.22 17.56ZM54.08 31.69C52.29 35.05 48.75 36.67 46.16 35.29C43.58 33.92 42.93 30.08 44.72 26.71C46.51 23.35 50.05 21.73 52.64 23.11C55.22 24.48 55.87 28.32 54.08 31.69Z" />
+    </svg>
+  );
+}
 
 export default function PuppyDetailPage() {
   const { slug } = useParams();
@@ -20,10 +21,8 @@ export default function PuppyDetailPage() {
   const [error, setError] = useState(null);
 
   // Gallery state
-  const [activeImage, setActiveImage] = useState('');
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [activeMedia, setActiveMedia] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchDossier = async () => {
@@ -35,7 +34,10 @@ export default function PuppyDetailPage() {
           getRelatedPuppies(slug).catch(() => ({ data: [] })),
         ]);
         setPuppy(pupRes.data);
-        setActiveImage(pupRes.data.primary_image);
+        setActiveMedia({
+          url: pupRes.data.primary_image,
+          kind: 'image'
+        });
         setRelatedPuppies(relRes.data);
       } catch (err) {
         console.error("Failed loading puppy details", err);
@@ -50,396 +52,248 @@ export default function PuppyDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-24 text-center">
-        <div className="w-12 h-12 border-4 border-cta-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <p className="text-xs text-brown-500 font-medium">Opening companion dossier...</p>
+      <div className="gutter mx-auto min-h-[80vh] max-w-[110rem] pt-32 text-center">
+        <div className="w-12 h-12 border-4 border-toffee border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="font-scrawl text-lg text-cocoa">opening puppy storybook...</p>
       </div>
     );
   }
 
   if (error || !puppy) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto">
-          <AlertCircle className="w-8 h-8" />
-        </div>
-        <h2 className="font-serif text-2xl font-bold text-brown-900">Puppy Not Found</h2>
-        <p className="text-xs text-brown-600">The companion you are searching for may have found their forever home.</p>
-        <Link to="/puppies" className="inline-block bg-cta-500 text-white px-5 py-2.5 rounded-full text-xs font-bold shadow">
-          Return to Puppy Catalog
+      <div className="gutter mx-auto min-h-[60vh] max-w-lg pt-32 text-center space-y-4">
+        <h1 className="font-plush text-3xl text-cocoa">Puppy Not Found</h1>
+        <p className="text-cocoa-soft">The puppy you are searching for may have found their forever home.</p>
+        <Link to="/puppies" className="btn btn-primary inline-flex">
+          Return to available puppies
         </Link>
       </div>
     );
   }
 
   const isAvailable = puppy.status === 'available';
-  const allImages = [
-    { display_url: puppy.primary_image },
-    ...(puppy.images || []),
-  ].filter(Boolean);
-
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
+  const allMedia = [
+    { url: puppy.primary_image, kind: 'image' },
+    ...(puppy.images || []).map(img => ({ url: img.display_url || img.image_url, kind: 'image' })),
+  ];
+  if (puppy.video_url) {
+    allMedia.push({ url: puppy.video_url, kind: 'video' });
+  }
 
   const handleWhatsApp = () => {
     const text = encodeURIComponent(
-      `Hello ${siteConfig.businessName}! I am inquiring about adopting ${puppy.name} (${puppy.breed_name}), AED ${puppy.price_aed}.\nProfile: ${window.location.href}`
+      `Hello TeddyPups! I'm interested in adopting ${puppy.name} (${puppy.breed_name}), AED ${Number(puppy.price_aed).toLocaleString()}.\nhttps://puppy.instabizweb.com/puppies/${slug}`
     );
-    window.open(`https://wa.me/${siteConfig.whatsappNumber}?text=${text}`, '_blank');
-  };
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "name": `${puppy.name} - ${puppy.breed_name}`,
-        "image": puppy.primary_image,
-        "description": puppy.description,
-        "sku": `PUP-${puppy.id}`,
-        "brand": {
-          "@type": "Brand",
-          "name": siteConfig.businessName
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": puppy.price_aed,
-          "priceCurrency": siteConfig.currency,
-          "availability": isAvailable ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
-          "url": typeof window !== 'undefined' ? window.location.href : `https://pawnest.ae/puppies/${puppy.slug}`,
-          "seller": {
-            "@type": "PetStore",
-            "name": siteConfig.businessName
-          }
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://pawnest.ae"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Puppies",
-            "item": "https://pawnest.ae/puppies"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": puppy.name,
-            "item": typeof window !== 'undefined' ? window.location.href : `https://pawnest.ae/puppies/${puppy.slug}`
-          }
-        ]
-      }
-    ]
+    window.open(`https://wa.me/919898124987?text=${text}`, '_blank');
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <div className="relative">
       <SEOHead
-        title={`${puppy.name} (${puppy.breed_name})`}
-        description={puppy.description.substring(0, 160)}
+        title={`${puppy.name}, ${puppy.breed_name} Puppy | TeddyPups U.A.E.`}
+        description={`Meet ${puppy.name}: ${puppy.breed_name}, ${puppy.gender}, ${puppy.age_months} months old. Real photos and video from TeddyPups U.A.E.`}
         ogImage={puppy.primary_image}
-        jsonLd={jsonLd}
       />
 
-      {/* Top Breadcrumb & Share */}
-      <div className="flex items-center justify-between">
-        <Link
-          to="/puppies"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-brown-600 hover:text-cta-500 transition-colors"
+      <main id="main" tabIndex="-1" className="relative outline-none">
+        <article
+          className="tp-storybook"
+          style={{
+            background: 'linear-gradient(180deg, color-mix(in oklab, #785838 24%, var(--color-milk)) 0, var(--color-milk) 85%)'
+          }}
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Catalog
-        </Link>
-        <button
-          onClick={handleShare}
-          className="flex items-center gap-1.5 text-xs text-brown-700 bg-white border border-brown-200 px-3 py-1.5 rounded-xl shadow-sm hover:bg-cream-200 transition-colors"
-        >
-          <Share2 className="w-3.5 h-3.5 text-cta-500" />
-          <span>{copied ? 'Link Copied!' : 'Share Puppy'}</span>
-        </button>
-      </div>
+          <div className="gutter mx-auto max-w-[110rem] pb-20 pt-8 md:pt-12">
+            {/* Breadcrumb */}
+            <nav aria-label="Breadcrumb" className="text-[0.95rem] font-semibold text-cocoa-soft">
+              <Link to="/puppies" className="link-ink">Available puppies</Link>
+              <span aria-hidden="true"> / </span>
+              <span aria-current="page" className="text-cocoa">{puppy.name}</span>
+            </nav>
 
-      {/* Main Grid: Gallery & Bio (7 cols) + Action Box (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        
-        {/* Left Column: Gallery & Details */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          {/* Main Showcase Image */}
-          <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-brown-100 border border-brown-200 shadow-soft group">
-            <img
-              src={activeImage || puppy.primary_image}
-              alt={`${puppy.name} portrait`}
-              width="800"
-              height="600"
-              className="w-full h-full object-cover"
-            />
+            {/* Chapter 1 Header */}
+            <p className="tp-chapter mt-6">
+              <span aria-hidden="true" className="tp-chapter__n font-plush">1</span>
+              <span className="font-scrawl">hello, it's me</span>
+            </p>
 
-            {/* Status Pill */}
-            <div className="absolute top-4 left-4">
-              <span
-                className={`text-xs font-bold px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider ${
-                  isAvailable
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-amber-600 text-white'
-                }`}
-              >
-                {puppy.status}
-              </span>
-            </div>
+            <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-14">
+              {/* Media Gallery (7 columns) */}
+              <div className="min-w-0 lg:col-span-7 space-y-4">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] border-2 border-cocoa bg-cream-200 shadow-md">
+                  {activeMedia?.kind === 'video' ? (
+                    <video
+                      src={activeMedia.url}
+                      controls
+                      autoPlay
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={activeMedia?.url || puppy.primary_image}
+                      alt={`${puppy.name}, ${puppy.breed_name}`}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                  {puppy.video_url && (
+                    <span className="absolute bottom-4 left-4 rounded-full bg-cocoa/80 px-3 py-1 text-xs font-semibold text-milk backdrop-blur-sm">
+                      Video included
+                    </span>
+                  )}
+                </div>
 
-            {/* Expand Fullscreen Lightbox Button */}
-            <button
-              onClick={() => setLightboxOpen(true)}
-              className="absolute bottom-4 right-4 bg-brown-900/80 hover:bg-brown-900 text-white p-2.5 rounded-xl backdrop-blur-sm shadow-md transition-all opacity-90 hover:opacity-100"
-              aria-label="Open image fullscreen lightbox"
-            >
-              <Maximize2 className="w-4 h-4 text-apricot-400" />
-            </button>
-          </div>
+                {/* Thumbnails */}
+                {allMedia.length > 1 && (
+                  <div className="flex gap-3 overflow-x-auto pb-2">
+                    {allMedia.map((m, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveMedia(m)}
+                        className={`relative size-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                          activeMedia?.url === m.url ? 'border-toffee ring-2 ring-toffee/40' : 'border-cocoa/30 hover:border-cocoa'
+                        }`}
+                      >
+                        {m.kind === 'video' ? (
+                          <div className="flex h-full w-full items-center justify-center bg-cocoa text-milk text-xs font-bold">
+                            VIDEO
+                          </div>
+                        ) : (
+                          <img
+                            src={m.url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-          {/* Thumbnails */}
-          {allImages.length > 1 && (
-            <div className="flex items-center gap-3 overflow-x-auto pb-2">
-              {allImages.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveImage(img.display_url || img.image_url)}
-                  className={`w-20 h-20 rounded-2xl overflow-hidden border-2 shrink-0 transition-all ${
-                    activeImage === (img.display_url || img.image_url)
-                      ? 'border-cta-500 ring-2 ring-cta-500/30'
-                      : 'border-transparent opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={img.display_url || img.image_url}
-                    alt={`Thumb ${idx + 1}`}
-                    width="80"
-                    height="80"
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
+              {/* Tag / Storybook Dossier (5 columns) */}
+              <div className="min-w-0 lg:col-span-5">
+                <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                  <div className="tp-tag tp-board !rounded-[2.2rem_2.2rem_2.2rem_0.6rem] !p-7 md:!p-9 border-2 border-cocoa bg-milk shadow-lg">
+                    <span aria-hidden="true" className="tp-tag__ring" />
 
-          {/* Optional Video Showcase Preview */}
-          {puppy.has_video && puppy.video && (
-            <div className="bg-white p-6 rounded-3xl border border-brown-100 shadow-soft space-y-3">
-              <h4 className="font-serif font-bold text-base text-brown-900 flex items-center gap-2">
-                <Video className="w-5 h-5 text-cta-500" /> Video Showcase Preview
-              </h4>
-              <div className="aspect-video rounded-2xl overflow-hidden bg-brown-900">
-                <iframe
-                  src={puppy.video}
-                  title={`${puppy.name} video`}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="chip inline-flex items-center gap-1.5 rounded-full border border-cocoa px-3 py-1 text-xs font-bold">
+                        <PawIcon />
+                        {isAvailable ? 'Available' : 'Reserved / Homed'}
+                      </span>
+                      <span className="font-scrawl text-sm text-toffee">
+                        {puppy.origin === 'imported' ? 'Korea Imported' : 'Dubai Showroom'}
+                      </span>
+                    </div>
+
+                    <h1 className="font-plush text-4xl text-cocoa mt-4">
+                      {puppy.name}
+                    </h1>
+                    <p className="font-medium text-cocoa-soft text-base mt-1">
+                      {puppy.breed_name} • {puppy.gender} • {puppy.age_months} months
+                    </p>
+
+                    <div className="mt-6 flex items-baseline gap-3 border-y border-cocoa/15 py-4">
+                      <span className="text-sm font-semibold text-cocoa-soft">Adoption fee:</span>
+                      <span className="font-plush text-3xl font-bold text-toffee">
+                        AED {Number(puppy.price_aed).toLocaleString()}
+                      </span>
+                    </div>
+
+                    {/* What's included */}
+                    <div className="mt-6 space-y-2.5">
+                      <p className="font-scrawl text-base text-cocoa">Included with {puppy.name}:</p>
+                      <ul className="space-y-2 text-sm text-cocoa/90">
+                        <li className="flex items-center gap-2">
+                          <PawIcon className="size-3.5 text-toffee" />
+                          <span>Official UAE pet passport & microchip registered</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <PawIcon className="size-3.5 text-toffee" />
+                          <span>Complete vaccinations & deworming certified</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <PawIcon className="size-3.5 text-toffee" />
+                          <span>1-year congenital genetic health guarantee</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <PawIcon className="size-3.5 text-toffee" />
+                          <span>Pre-flight or pre-adoption veterinary health clearance</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="mt-8 space-y-3">
+                      <button
+                        type="button"
+                        onClick={handleWhatsApp}
+                        className="btn btn-whatsapp w-full !text-base"
+                      >
+                        WhatsApp us about {puppy.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        className="btn btn-ghost w-full"
+                      >
+                        Book a viewing appointment
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          )}
 
-          {/* Description & Temperament */}
-          <div className="bg-white p-8 rounded-3xl border border-brown-100 shadow-soft space-y-6">
-            <div>
-              <h3 className="font-serif text-2xl font-bold text-brown-900 mb-3">
-                About {puppy.name}
-              </h3>
-              <p className="text-xs sm:text-sm text-brown-700 leading-relaxed whitespace-pre-line">
-                {puppy.description}
+            {/* Chapter 2: Personality & Story */}
+            <div className="mt-16 border-t-2 border-cocoa/10 pt-12">
+              <p className="tp-chapter">
+                <span aria-hidden="true" className="tp-chapter__n font-plush">2</span>
+                <span className="font-scrawl">personality &amp; temperament</span>
               </p>
-            </div>
-
-            {/* Health & Welfare Checkpoints */}
-            <div className="pt-4 border-t border-brown-50">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-brown-500 mb-3">
-                Welfare & Clinical Checklist
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-brown-700">
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Vaccinated</span>
-                </div>
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Dewormed</span>
-                </div>
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Vet Health Certified</span>
-                </div>
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>UAE Passport Ready</span>
-                </div>
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>1-Year Warranty</span>
-                </div>
-                <div className="bg-cream-200/60 p-3 rounded-xl flex items-center gap-2">
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Microchip Implanted</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Right Column: Pricing Box & Action Sidebar */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-          
-          <div className="bg-white p-8 rounded-3xl border border-brown-100 shadow-soft space-y-6">
-            
-            {/* Header info */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-bold text-cta-500 uppercase tracking-wider">
-                  {puppy.breed?.name || puppy.breed_name}
-                </span>
-                <span className="text-[11px] text-brown-400 font-mono">
-                  Microchip: #{puppy.health_info?.microchip_id || '9810981001'}
-                </span>
-              </div>
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brown-900">
-                {puppy.name}
-              </h1>
-            </div>
-
-            {/* Quick Specs Grid */}
-            <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-cream-200/70 border border-brown-200/60 text-xs">
-              <div>
-                <span className="text-brown-500 text-[10px] uppercase font-bold block">Age</span>
-                <span className="font-bold text-brown-900">{puppy.age_months} Months Old</span>
-              </div>
-              <div>
-                <span className="text-brown-500 text-[10px] uppercase font-bold block">Gender</span>
-                <span className="font-bold text-brown-900">{puppy.gender === 'male' ? 'Boy (Male)' : 'Girl (Female)'}</span>
-              </div>
-              <div>
-                <span className="text-brown-500 text-[10px] uppercase font-bold block">Coat Color</span>
-                <span className="font-bold text-brown-900">{puppy.color}</span>
-              </div>
-              <div>
-                <span className="text-brown-500 text-[10px] uppercase font-bold block">Origin Type</span>
-                <span className="font-bold text-brown-900">
-                  {puppy.origin === 'local' ? 'Local Showroom' : 'Imported Companion'}
-                </span>
+              <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-cocoa/90">
+                <p>
+                  {puppy.description || `${puppy.name} is a sweet, playful ${puppy.breed_name} with hypoallergenic fur and a gentle, affectionate temperament. Raised with gentle care and socialization, ready to become a cherished member of your family.`}
+                </p>
               </div>
             </div>
 
-            {/* Pricing Box */}
-            <div className="bg-brown-900 text-white p-6 rounded-2xl border border-brown-800 space-y-2">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs uppercase text-cream-300 tracking-wider font-semibold">
-                  Adoption Contribution
-                </span>
-                <span className="text-xs text-emerald-400 font-medium">All UAE Fees Included</span>
-              </div>
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-apricot-400">
-                AED {Number(puppy.price_aed).toLocaleString()}
-              </div>
-              <p className="text-[11px] text-cream-300 leading-relaxed pt-1">
-                Includes 5% UAE VAT, microchipping, official UAE Pet Passport, health warranty, and PawNest Starter Kit.
+            {/* Chapter 3: Safety, Passport & Travel */}
+            <div className="mt-16 border-t-2 border-cocoa/10 pt-12">
+              <p className="tp-chapter">
+                <span aria-hidden="true" className="tp-chapter__n font-plush">3</span>
+                <span className="font-scrawl">health, passport &amp; care</span>
               </p>
-            </div>
-
-            {/* Action CTAs */}
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                disabled={!isAvailable}
-                className={`w-full py-3.5 px-6 rounded-full font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 ${
-                  isAvailable
-                    ? 'bg-cta-500 hover:bg-cta-600 text-white hover:shadow-cta-500/20 transform hover:-translate-y-0.5'
-                    : 'bg-brown-100 text-brown-400 cursor-not-allowed'
-                }`}
-              >
-                <Heart className="w-4 h-4 fill-white" />
-                <span>{isAvailable ? `Enquire to Adopt ${puppy.name}` : 'Currently Reserved / Homed'}</span>
-              </button>
-
-              <button
-                onClick={handleWhatsApp}
-                className="w-full py-3.5 px-6 rounded-full font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Ask on WhatsApp (Prefilled)</span>
-              </button>
-            </div>
-
-            {/* Showroom Visit Info */}
-            <div className="pt-4 border-t border-brown-50 text-xs text-brown-600 space-y-2">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-cta-500 mt-0.5 shrink-0" />
-                <div>
-                  <strong className="text-brown-900 block font-serif">Al Quoz Showroom Lounge</strong>
-                  <span>Visit {puppy.name} in person 7 days a week. Call {siteConfig.phone} to schedule a private bonding session.</span>
+              <div className="mt-6 grid gap-6 sm:grid-cols-3">
+                <div className="rounded-2xl border-2 border-cocoa bg-milk p-6">
+                  <h3 className="font-plush text-lg text-cocoa">100% Vet Checked</h3>
+                  <p className="mt-2 text-sm text-cocoa/80">
+                    Comprehensive full-body examination including heart, lungs, eyes, and patella checks prior to handover.
+                  </p>
+                </div>
+                <div className="rounded-2xl border-2 border-cocoa bg-milk p-6">
+                  <h3 className="font-plush text-lg text-cocoa">Microchipped & Vaccinated</h3>
+                  <p className="mt-2 text-sm text-cocoa/80">
+                    Registered with Dubai Municipality compliant microchip and age-appropriate vaccinations recorded in passport.
+                  </p>
+                </div>
+                <div className="rounded-2xl border-2 border-cocoa bg-milk p-6">
+                  <h3 className="font-plush text-lg text-cocoa">1-Year Health Guarantee</h3>
+                  <p className="mt-2 text-sm text-cocoa/80">
+                    Full contract coverage against congenital and hereditary health disorders for your complete peace of mind.
+                  </p>
                 </div>
               </div>
             </div>
-
           </div>
+        </article>
+      </main>
 
-        </div>
-
-      </div>
-
-      {/* RELATED PUPPIES */}
-      {relatedPuppies.length > 0 && (
-        <section className="pt-10 border-t border-brown-100">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-cta-500">More Companions</span>
-              <h3 className="font-serif text-2xl font-bold text-brown-900">You May Also Love</h3>
-            </div>
-            <Link to="/puppies" className="text-xs font-bold text-cta-500 hover:underline">
-              View All Puppies →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {relatedPuppies.map((rel) => (
-              <PuppyCard
-                key={rel.id}
-                puppy={rel}
-                onEnquire={() => {
-                  setPuppy(rel);
-                  setIsModalOpen(true);
-                }}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Lightbox Component */}
-      <LightboxGallery
-        images={allImages}
-        isOpen={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-      />
-
-      {/* Adoption Enquiry Modal */}
       <EnquiryModal
         puppy={puppy}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
-
     </div>
   );
 }
