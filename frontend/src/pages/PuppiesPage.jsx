@@ -115,14 +115,15 @@ export default function PuppiesPage() {
       {/* Page Header Banner */}
       <div className="bg-brown-900 text-white rounded-3xl p-8 sm:p-10 relative overflow-hidden shadow-lg border border-brown-800">
         <div className="relative z-10 max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-apricot-400 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" /> Dubai Puppy Directory
+          <div className="inline-flex items-center gap-2 text-apricot-400 text-sm font-hand tracking-wide">
+            <Sparkles className="w-4 h-4 text-apricot-400" />
+            <span>from Teddy's sketchbook</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-            Available Companions
+          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight">
+            Available puppies
           </h1>
           <p className="text-cream-300 text-xs sm:text-sm leading-relaxed">
-            All companions are veterinary-inspected, microchipped, vaccinated, and paired with a 1-year genetic warranty.
+            Every listing shows real photos of the actual puppy. Open a profile to see them all, then ask us about them on WhatsApp.
           </p>
         </div>
       </div>

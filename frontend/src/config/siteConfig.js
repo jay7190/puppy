@@ -20,12 +20,12 @@ export const siteConfig = {
     tiktok: "https://tiktok.com/@pawnestdubai",
   },
   shortcutBreeds: [
-    { name: "French Bulldog", slug: "french-bulldog" },
     { name: "Maltipoo", slug: "maltipoo" },
-    { name: "Golden Retriever", slug: "golden-retriever" },
     { name: "Pomeranian", slug: "pomeranian" },
+    { name: "Poodle", slug: "poodle" },
     { name: "Cavapoo", slug: "cavapoo" },
-    { name: "Toy Poodle", slug: "toy-poodle" },
+    { name: "Shih Tzu", slug: "shih-tzu" },
+    { name: "French Bulldog", slug: "french-bulldog" },
   ]
 };
 

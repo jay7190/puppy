@@ -80,17 +80,17 @@ export default function HomePage() {
             
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-apricot-500/20 border border-apricot-500/30 text-apricot-300 text-xs font-semibold tracking-wide uppercase">
-                <Sparkles className="w-3.5 h-3.5 text-apricot-400" />
-                <span>Dubai's Premier Ethical Puppy Sanctuary</span>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-apricot-500/20 border border-apricot-500/30 text-apricot-300 text-sm font-hand tracking-wide">
+                <Sparkles className="w-4 h-4 text-apricot-400" />
+                <span>every puppy is family</span>
               </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white tracking-tight">
-                Where Pure Hearts Find <span className="text-apricot-400 italic">Forever Homes</span> In Dubai.
+                Premium teacup <span className="text-apricot-400 italic">puppies in Dubai</span>
               </h1>
 
               <p className="text-cream-300 text-base sm:text-lg max-w-xl leading-relaxed">
-                Healthy, vaccinated, and microchipped companions connecting with loving UAE families. Transparent AED pricing, full health guarantees, and zero puppy mills.
+                Meet your new best friend in our Dubai showroom, or order a rare miniature breed from trusted breeders worldwide.
               </p>
 
               {/* Action Buttons */}
@@ -100,14 +100,14 @@ export default function HomePage() {
                   className="bg-cta-500 hover:bg-cta-600 text-white font-bold px-8 py-3.5 rounded-full shadow-lg hover:shadow-cta-500/20 text-center transition-all duration-200 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
                   <Search className="w-4 h-4" />
-                  <span>Browse Available Puppies</span>
+                  <span>View Available Puppies</span>
                 </Link>
                 <Link
-                  to="/contact"
+                  to="/how-it-works"
                   className="bg-brown-800/90 hover:bg-brown-800 text-cream-100 border border-brown-700 font-semibold px-7 py-3.5 rounded-full text-center transition-colors flex items-center justify-center gap-2"
                 >
-                  <MapPin className="w-4 h-4 text-apricot-400" />
-                  <span>Book Private Lounge Visit</span>
+                  <Sparkles className="w-4 h-4 text-apricot-400" />
+                  <span>How Adoption Works</span>
                 </Link>
               </div>
 

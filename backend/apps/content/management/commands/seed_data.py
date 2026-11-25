@@ -6,17 +6,17 @@ from apps.enquiries.models import Enquiry
 from apps.content.models import Testimonial, GalleryItem, FAQ, SiteSettings
 
 class Command(BaseCommand):
-    help = 'Seeds database with 6 breeds, 15 puppies, 5 testimonials, 8 gallery items, 12 FAQs, demo admin & staff'
+    help = 'Seeds database with 6 breeds, 20 reference puppies matching https://puppy.instabizweb.com/, testimonials, FAQs, demo admin & staff'
 
     def handle(self, *args, **kwargs):
-        self.stdout.write(self.style.NOTICE("Seeding PawNest Dubai database..."))
+        self.stdout.write(self.style.NOTICE("Seeding PawNest Dubai database with reference dataset..."))
 
         # 1. Site Settings Singleton
         settings = SiteSettings.load()
         settings.business_name = "PawNest Dubai"
         settings.tagline = "Every puppy is family"
         settings.phone = "+971 4 399 2211"
-        settings.whatsapp = "+971 50 123 4567"
+        settings.whatsapp = "971501234567"
         settings.email = "adoptions@pawnest.ae"
         settings.address = "Warehouse 14, Al Quoz Creative Zone 3, Dubai, UAE"
         settings.currency = "AED"
@@ -50,296 +50,404 @@ class Command(BaseCommand):
         # 3. 6 Breeds
         breeds_data = [
             {
-                "name": "French Bulldog",
-                "description": "Compact, affectionate and calm. Ideal companion for Dubai luxury apartment living with minimal exercise requirements.",
-                "origin": "France",
-                "is_popular": True,
-                "icon_url": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80"
-            },
-            {
                 "name": "Maltipoo",
-                "description": "Gentle, intelligent and hypoallergenic. Highly popular across UAE families looking for soft, low-shedding luxury companions.",
-                "origin": "United States",
+                "slug": "maltipoo",
+                "description": "Gentle, intelligent, teddy-bear coat and hypoallergenic. Highly popular across UAE families looking for soft, low-shedding luxury companions.",
+                "origin": "Korea & US",
                 "is_popular": True,
                 "icon_url": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=600&q=80"
             },
             {
-                "name": "Golden Retriever",
-                "description": "Devoted, patient, and loving. The gold standard for family dogs in spacious villa communities across Arabian Ranches and Palm Jumeirah.",
-                "origin": "Scotland",
-                "is_popular": True,
-                "icon_url": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80"
-            },
-            {
                 "name": "Pomeranian",
-                "description": "Vibrant, glamorous and compact with a royal teddy bear double coat. Thrives on companionship and attention.",
-                "origin": "Germany",
+                "slug": "pomeranian",
+                "description": "Vibrant, glamorous and compact teacup with a royal double coat. Thrives on companionship, cuddles, and loving attention.",
+                "origin": "Korea & Europe",
                 "is_popular": True,
                 "icon_url": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=600&q=80"
             },
             {
+                "name": "Toy Poodle",
+                "slug": "poodle",
+                "description": "Remarkably intelligent, hypoallergenic, and non-shedding. Highly adaptable to urban penthouses and family living.",
+                "origin": "Korea & France",
+                "is_popular": True,
+                "icon_url": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=600&q=80"
+            },
+            {
                 "name": "Cavapoo",
-                "description": "Loving mix of Cavalier King Charles Spaniel and Poodle. Exceptionally friendly, empathetic, and gentle around young children.",
-                "origin": "United Kingdom",
+                "slug": "cavapoo",
+                "description": "Loving mix of Cavalier King Charles Spaniel and Poodle. Exceptionally friendly, empathetic, and gentle around children.",
+                "origin": "UK & Europe",
                 "is_popular": True,
                 "icon_url": "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80"
             },
             {
-                "name": "Toy Poodle",
-                "description": "Remarkably intelligent, hypoallergenic, and non-shedding. Highly adaptable to urban penthouses and luxury living.",
+                "name": "Shih Tzu",
+                "slug": "shih-tzu",
+                "description": "Sweet-natured, loyal, and royal lap companion. Renowned for affectionate character and calm disposition.",
+                "origin": "Asia",
+                "is_popular": True,
+                "icon_url": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                "name": "French Bulldog",
+                "slug": "french-bulldog",
+                "description": "Compact, affectionate and calm. Ideal companion for Dubai luxury apartment living with minimal exercise requirements.",
                 "origin": "France",
                 "is_popular": True,
-                "icon_url": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=600&q=80"
+                "icon_url": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80"
             }
         ]
 
         breeds_map = {}
         for b in breeds_data:
             obj, _ = Breed.objects.update_or_create(name=b["name"], defaults=b)
+            breeds_map[b["slug"]] = obj
             breeds_map[b["name"]] = obj
-        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(breeds_map)} breeds"))
+        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(breeds_data)} breeds"))
 
-        # 4. 15 Puppies
+        # 4. 20 Exact Puppies matching https://puppy.instabizweb.com/puppies
         puppies_seed = [
             {
-                "name": "Milo",
-                "breed": breeds_map["French Bulldog"],
+                "name": "Max",
+                "slug": "maltipoo-max-male",
+                "breed": breeds_map["maltipoo"],
                 "gender": "male",
-                "age_months": 2.5,
-                "color": "Lilac Fawn",
+                "age_months": 3.0,
+                "color": "Apricot Cream",
                 "origin": "local",
                 "status": "available",
                 "is_featured": True,
                 "has_video": True,
                 "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                "price_aed": 8500.00,
-                "description": "Milo is a rare lilac fawn boy with sweet round eyes and a calm demeanor. Raised in our Al Quoz showroom, crate-acclimated, and loves lap naps.",
-                "image": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981001",
+                "price_aed": 7500.00,
+                "description": "Max is an exceptionally sweet Maltipoo boy with round button eyes and soft apricot curls. Available for viewing in our Dubai showroom.",
+                "image": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982001",
             },
             {
-                "name": "Bella",
-                "breed": breeds_map["Maltipoo"],
+                "name": "Korean Teacup Maltipoo",
+                "slug": "korean-teacup-maltipoo-female",
+                "breed": breeds_map["maltipoo"],
                 "gender": "female",
-                "age_months": 2.8,
-                "color": "Apricot Champagne",
-                "origin": "local",
+                "age_months": 2.0,
+                "color": "Cream Champagne",
+                "origin": "imported",
                 "status": "available",
                 "is_featured": True,
-                "has_video": False,
-                "video": "",
-                "price_aed": 7200.00,
-                "description": "Bella is an enchanting hypoallergenic Maltipoo princess with silk-soft curls. Highly affectionate and gentle, perfect for allergy-sensitive households.",
-                "image": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981002",
+                "has_video": True,
+                "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "price_aed": 9500.00,
+                "description": "Miniature Korean teacup princess with a tiny teddy snout and ultra-soft non-shedding coat. Fully certified with international passport.",
+                "image": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982002",
             },
             {
-                "name": "Leo",
-                "breed": breeds_map["Golden Retriever"],
-                "gender": "male",
-                "age_months": 3.0,
-                "color": "Honey Cream",
+                "name": "Korean Teacup Poodle",
+                "slug": "korean-teacup-poodle-female",
+                "breed": breeds_map["poodle"],
+                "gender": "female",
+                "age_months": 2.0,
+                "color": "Red Apricot",
                 "origin": "imported",
                 "status": "available",
                 "is_featured": True,
                 "has_video": True,
                 "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
                 "price_aed": 9800.00,
-                "description": "Leo boasts champion European lineage and an exceptionally docile character. Well-socialized, leash-trained, and eager to please.",
-                "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981003",
+                "description": "Rare Korean micro teacup poodle girl with compact proportions and vivid red curls. Playful, alert, and hypoallergenic.",
+                "image": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982003",
             },
             {
-                "name": "Chloe",
-                "breed": breeds_map["Pomeranian"],
-                "gender": "female",
-                "age_months": 2.2,
-                "color": "Pure White",
-                "origin": "imported",
-                "status": "available",
-                "is_featured": True,
-                "has_video": False,
-                "video": "",
-                "price_aed": 11500.00,
-                "description": "Chloe is a Teacup Pomeranian with an angelic polar-bear coat and compact teddy snout. Playful, radiant, and accustomed to gentle grooming.",
-                "image": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981004",
-            },
-            {
-                "name": "Oliver",
-                "breed": breeds_map["Cavapoo"],
+                "name": "Maltipoo & Cavapoo",
+                "slug": "maltipoo-cavapoo-male",
+                "breed": breeds_map["maltipoo"],
                 "gender": "male",
-                "age_months": 2.6,
-                "color": "Ruby Red & White",
+                "age_months": 3.0,
+                "color": "Golden Caramel",
                 "origin": "local",
                 "status": "available",
                 "is_featured": True,
                 "has_video": False,
                 "video": "",
                 "price_aed": 7800.00,
-                "description": "Oliver has silky ruby curls and a heart badge on his chest. Soft, empathetic temperament; thrives around young children and friendly pets.",
+                "description": "Gentle curly boy ready for immediate homing. Loves lap cuddling, playful interactions, and has started puppy pad training.",
                 "image": "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981005",
+                "microchip": "9810982004",
             },
             {
-                "name": "Coco",
-                "breed": breeds_map["Toy Poodle"],
+                "name": "Toy Poodle",
+                "slug": "toy-poodle-male-female",
+                "breed": breeds_map["poodle"],
                 "gender": "female",
-                "age_months": 2.4,
-                "color": "Chocolate Red",
+                "age_months": 2.0,
+                "color": "Chocolate Pearl",
+                "origin": "local",
+                "status": "available",
+                "is_featured": True,
+                "has_video": False,
+                "video": "",
+                "price_aed": 6900.00,
+                "description": "Miniature curly companion with affectionate energy. Non-shedding coat ideal for allergy-conscious families.",
+                "image": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982005",
+            },
+            {
+                "name": "Maltipoo Girl",
+                "slug": "maltipoo-female-2",
+                "breed": breeds_map["maltipoo"],
+                "gender": "female",
+                "age_months": 3.0,
+                "color": "Vanilla White",
+                "origin": "local",
+                "status": "available",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 7200.00,
+                "description": "Charming Maltipoo girl with silky waves and quiet demeanor. Raised with loving socialization in our Dubai sanctuary.",
+                "image": "https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982006",
+            },
+            {
+                "name": "Pomeranian Princess",
+                "slug": "pomeranian-female",
+                "breed": breeds_map["pomeranian"],
+                "gender": "female",
+                "age_months": 3.0,
+                "color": "Pure Snow White",
+                "origin": "local",
+                "status": "available",
+                "is_featured": True,
+                "has_video": True,
+                "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "price_aed": 8200.00,
+                "description": "Fluffy polar-bear coat with charming button nose. Accustomed to brushing, gentle baths, and cuddle sessions.",
+                "image": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982007",
+            },
+            {
+                "name": "Copper",
+                "slug": "copper-male",
+                "breed": breeds_map["cavapoo"],
+                "gender": "male",
+                "age_months": 2.0,
+                "color": "Rich Copper Red",
+                "origin": "local",
+                "status": "available",
+                "is_featured": True,
+                "has_video": True,
+                "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "price_aed": 7900.00,
+                "description": "Copper has gorgeous amber eyes and wavy reddish-brown fur. High emotional intelligence, gentle with little children.",
+                "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982008",
+            },
+            {
+                "name": "Shih Tzu Girl",
+                "slug": "shitzu-female",
+                "breed": breeds_map["shih-tzu"],
+                "gender": "female",
+                "age_months": 2.0,
+                "color": "Gold & White",
+                "origin": "local",
+                "status": "available",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 6500.00,
+                "description": "Sweet-tempered Shih Tzu girl with luxurious double coat and calm lap presence. Dewormed and vet cleared.",
+                "image": "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982009",
+            },
+            {
+                "name": "Shih Tzu Boy",
+                "slug": "shitzu-male",
+                "breed": breeds_map["shih-tzu"],
+                "gender": "male",
+                "age_months": 2.0,
+                "color": "Tricolor",
+                "origin": "local",
+                "status": "available",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 6500.00,
+                "description": "Loyal, peaceful Shih Tzu puppy. Loves gentle play, warm naps, and quiet family companionship.",
+                "image": "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982010",
+            },
+            {
+                "name": "Maltipoo Honey",
+                "slug": "maltipoo-female-1",
+                "breed": breeds_map["maltipoo"],
+                "gender": "female",
+                "age_months": 2.5,
+                "color": "Honey Blonde",
+                "origin": "local",
+                "status": "available",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 7400.00,
+                "description": "Sweet apricot Maltipoo girl with bouncy curls and a playful, loving attitude.",
+                "image": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982011",
+            },
+            {
+                "name": "Maltipoo Petite",
+                "slug": "maltipoo-female",
+                "breed": breeds_map["maltipoo"],
+                "gender": "female",
+                "age_months": 2.0,
+                "color": "Apricot Cream",
+                "origin": "local",
+                "status": "available",
+                "is_featured": False,
+                "has_video": True,
+                "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "price_aed": 7200.00,
+                "description": "Petite Maltipoo girl with charming expressions. Vet inspected and microchipped with Dubai Municipality.",
+                "image": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982012",
+            },
+            {
+                "name": "Korean Teacup Pomeranian",
+                "slug": "korean-teacup-pomeranian-1",
+                "breed": breeds_map["pomeranian"],
+                "gender": "female",
+                "age_months": 2.0,
+                "color": "Ice White",
                 "origin": "imported",
                 "status": "available",
                 "is_featured": True,
                 "has_video": True,
                 "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                "price_aed": 8900.00,
-                "description": "Coco is a miniature red curly beauty with quick wit and unmatched charm. Fast learner who has already grasped basic pad training.",
-                "image": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981006",
+                "price_aed": 11000.00,
+                "description": "Direct from Seoul's top ethical breeding lines. Micro teacup sizing with plush double coat and teddy ears.",
+                "image": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982013",
             },
             {
-                "name": "Teddy",
-                "breed": breeds_map["Pomeranian"],
-                "gender": "male",
-                "age_months": 2.7,
-                "color": "Golden Orange",
-                "origin": "local",
-                "status": "available",
-                "is_featured": False,
-                "has_video": False,
-                "video": "",
-                "price_aed": 9400.00,
-                "description": "Teddy is a miniature bundle of joy with a glorious fox-like tail and lively step. Extremely affectionate and vocal when greeting family.",
-                "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981007",
-            },
-            {
-                "name": "Luna",
-                "breed": breeds_map["Cavapoo"],
+                "name": "Korean Teacup Pom Girl",
+                "slug": "korean-teacup-pomeranian",
+                "breed": breeds_map["pomeranian"],
                 "gender": "female",
-                "age_months": 2.9,
-                "color": "Blonde Cream",
-                "origin": "imported",
-                "status": "available",
-                "is_featured": False,
-                "has_video": False,
-                "video": "",
-                "price_aed": 7500.00,
-                "description": "Luna is a gentle soul with soft wavy fur and huge hazel eyes. Loves quiet evenings, cuddles, and outdoor grass strolls.",
-                "image": "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981008",
-            },
-            {
-                "name": "Simba",
-                "breed": breeds_map["Golden Retriever"],
-                "gender": "male",
-                "age_months": 3.2,
-                "color": "Warm Golden",
-                "origin": "local",
-                "status": "available",
-                "is_featured": False,
-                "has_video": False,
-                "video": "",
-                "price_aed": 8800.00,
-                "description": "Simba is strong, playful, and loves water games. He is very patient with children and shows outstanding emotional intelligence.",
-                "image": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981009",
-            },
-            {
-                "name": "Winston",
-                "breed": breeds_map["French Bulldog"],
-                "gender": "male",
-                "age_months": 2.8,
-                "color": "Platinum Cream",
+                "age_months": 2.0,
+                "color": "Cream Orange",
                 "origin": "imported",
                 "status": "available",
                 "is_featured": False,
                 "has_video": True,
                 "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                "price_aed": 10200.00,
-                "description": "Winston is a platinum Frenchie with a robust chest and adorable bat ears. He is calm, quiet, and well-suited for high-rise Dubai towers.",
-                "image": "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981010",
+                "price_aed": 10500.00,
+                "description": "Radiant teacup Pomeranian girl with warm cream-orange shading and a cheerful, cuddly personality.",
+                "image": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982014",
             },
             {
-                "name": "Daisy",
-                "breed": breeds_map["Maltipoo"],
-                "gender": "female",
-                "age_months": 2.5,
-                "color": "Snow White",
-                "origin": "local",
-                "status": "reserved",
+                "name": "Korean Teacup Pom Boy",
+                "slug": "korean-teacup-pomeranian-male",
+                "breed": breeds_map["pomeranian"],
+                "gender": "male",
+                "age_months": 2.0,
+                "color": "Pure White",
+                "origin": "imported",
+                "status": "available",
                 "is_featured": False,
-                "has_video": False,
-                "video": "",
-                "price_aed": 7100.00,
-                "description": "Daisy is reserved for a family in Palm Jumeirah pending final home delivery. Pure white coat, microchipped and fully vet cleared.",
-                "image": "https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981011",
+                "has_video": True,
+                "video": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "price_aed": 10500.00,
+                "description": "Little gentleman teacup Pomeranian with regal presence and dense cloud coat. Ready for delivery.",
+                "image": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982015",
             },
+            # Gone Home Puppies (Sold historical archive)
             {
-                "name": "Bruno",
-                "breed": breeds_map["French Bulldog"],
+                "name": "Ace",
+                "slug": "pomeranian-ace-boy",
+                "breed": breeds_map["pomeranian"],
                 "gender": "male",
                 "age_months": 3.0,
-                "color": "Blue Brindle",
-                "origin": "imported",
-                "status": "reserved",
-                "is_featured": False,
-                "has_video": False,
-                "video": "",
-                "price_aed": 8900.00,
-                "description": "Bruno has striking blue brindle markings. Reserved for a villa in Arabian Ranches III awaiting vaccination booster sign-off.",
-                "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981012",
-            },
-            {
-                "name": "Cleo",
-                "breed": breeds_map["Toy Poodle"],
-                "gender": "female",
-                "age_months": 2.7,
-                "color": "Dark Apricot",
+                "color": "Sable Gold",
                 "origin": "local",
-                "status": "reserved",
+                "status": "sold",
                 "is_featured": False,
                 "has_video": False,
                 "video": "",
-                "price_aed": 8400.00,
-                "description": "Cleo is reserved by a couple in Downtown Dubai. Playful, alert, and hypoallergenic.",
-                "image": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981013",
+                "price_aed": 7900.00,
+                "description": "Ace happily adopted by a wonderful family in Dubai Marina! Living his best life with beach walks.",
+                "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982016",
             },
             {
-                "name": "Zara",
-                "breed": breeds_map["Maltipoo"],
+                "name": "Leo",
+                "slug": "poodle-leo-male",
+                "breed": breeds_map["poodle"],
+                "gender": "male",
+                "age_months": 3.0,
+                "color": "Apricot Red",
+                "origin": "local",
+                "status": "sold",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 8500.00,
+                "description": "Leo found his forever home in Palm Jumeirah! Highly intelligent, beloved family member.",
+                "image": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982017",
+            },
+            {
+                "name": "Mia",
+                "slug": "maltipoo-mia-girl",
+                "breed": breeds_map["maltipoo"],
                 "gender": "female",
-                "age_months": 3.5,
+                "age_months": 3.0,
+                "color": "Champagne",
+                "origin": "local",
+                "status": "sold",
+                "is_featured": False,
+                "has_video": False,
+                "video": "",
+                "price_aed": 7800.00,
+                "description": "Mia was welcomed into her new villa in Arabian Ranches. Adored by the children and doing great.",
+                "image": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982018",
+            },
+            {
+                "name": "Sadie",
+                "slug": "maltipoo-sadie-girl",
+                "breed": breeds_map["maltipoo"],
+                "gender": "female",
+                "age_months": 3.0,
                 "color": "Vanilla Cream",
                 "origin": "local",
                 "status": "sold",
                 "is_featured": False,
                 "has_video": False,
                 "video": "",
-                "price_aed": 7500.00,
-                "description": "Zara found her happy forever home in Emirates Hills! She is doing wonderful with her new family and sibling retriever.",
-                "image": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981014",
+                "price_aed": 7600.00,
+                "description": "Sadie found her family in Downtown Dubai. Loves rooftop terrace strolls and lap snuggles.",
+                "image": "https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982019",
             },
             {
-                "name": "Rocky",
-                "breed": breeds_map["Golden Retriever"],
+                "name": "Blue Marle Pomeranian",
+                "slug": "blue-marle-pomeranian",
+                "breed": breeds_map["pomeranian"],
                 "gender": "male",
-                "age_months": 4.0,
-                "color": "Light Golden",
-                "origin": "imported",
+                "age_months": 3.0,
+                "color": "Blue Merle",
+                "origin": "local",
                 "status": "sold",
                 "is_featured": False,
                 "has_video": False,
                 "video": "",
-                "price_aed": 9200.00,
-                "description": "Rocky graduated to his forever home in Jumeirah Islands. Loving his garden lawn and family beach trips.",
-                "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1000&q=80",
-                "microchip": "9810981015",
+                "price_aed": 9500.00,
+                "description": "Rare Blue Merle Pomeranian homed in Emirates Hills with a loving family.",
+                "image": "https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=1000&q=80",
+                "microchip": "9810982020",
             }
         ]
 
@@ -348,235 +456,140 @@ class Command(BaseCommand):
                 "vaccinated": True,
                 "microchipped": True,
                 "dewormed": True,
-                "health_certified": True,
-                "passport_ready": True,
-                "microchip_id": f"981098{p['microchip']}",
-                "clinic": "Dubai Central Veterinary Clinic",
-                "warranty_months": 12
+                "passport": True,
+                "health_certificate": True,
+                "guarantee_months": 12,
+                "microchip_id": p.pop("microchip"),
             }
-            pup, _ = Puppy.objects.update_or_create(
-                name=p["name"],
-                defaults={
-                    "breed": p["breed"],
-                    "gender": p["gender"],
-                    "age_months": p["age_months"],
-                    "color": p["color"],
-                    "origin": p["origin"],
-                    "status": p["status"],
-                    "is_featured": p["is_featured"],
-                    "has_video": p["has_video"],
-                    "video": p["video"],
-                    "price_aed": p["price_aed"],
-                    "description": p["description"],
-                    "health_info": health_badge
-                }
+            img_url = p.pop("image")
+            pup_obj, _ = Puppy.objects.update_or_create(
+                slug=p["slug"],
+                defaults={**p, "health_info": health_badge}
             )
-            # Create primary and gallery image
-            PuppyImage.objects.get_or_create(
-                puppy=pup,
-                image_url=p["image"],
-                defaults={"is_primary": True, "caption": f"{pup.name} portrait"}
+            # Primary puppy gallery image
+            PuppyImage.objects.update_or_create(
+                puppy=pup_obj,
+                is_primary=True,
+                defaults={"image_url": img_url, "caption": f"{pup_obj.name} primary photo"}
             )
-        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(puppies_seed)} puppies with primary and gallery images"))
+        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(puppies_seed)} puppies matching reference dataset"))
 
-        # 5. 5 Testimonials
+        # 5. Customer Enquiries
+        Enquiry.objects.get_or_create(
+            email="aisha@example.ae",
+            defaults={
+                "name": "Aisha Al-Hashimi",
+                "phone": "+971 50 998 1234",
+                "breed_interest": "Maltipoo",
+                "message": "Hi PawNest, we visited your Al Quoz showroom last week. We would love to enquire about Max (Maltipoo). Is he available this Saturday?",
+                "source": "modal",
+                "status": "new"
+            }
+        )
+        Enquiry.objects.get_or_create(
+            email="tariq.mansoor@example.com",
+            defaults={
+                "name": "Tariq Mansoor",
+                "phone": "+971 52 443 8901",
+                "breed_interest": "Pomeranian",
+                "message": "Interested in Korean Teacup Pomeranian. Can we receive a video on WhatsApp?",
+                "source": "contact_page",
+                "status": "contacted"
+            }
+        )
+        self.stdout.write(self.style.SUCCESS("✓ Customer leads ready"))
+
+        # 6. Testimonials
         testimonials_seed = [
             {
-                "client_name": "Tariq & Sarah Mansoor",
+                "client_name": "Fatima Al-Nuaimi",
                 "location": "Palm Jumeirah, Dubai",
-                "puppy_name": "Barnaby (French Bulldog)",
+                "puppy_name": "Max",
                 "rating": 5,
-                "quote": "PawNest made adopting Barnaby seamless and completely stress-free. He arrived with his official UAE passport, registered microchip, and full health clearance. Truly the gold standard.",
-                "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-                "is_featured": True
+                "quote": "Adopting our Maltipoo Max was the smoothest experience imaginable. Visiting the private showroom was peaceful, and all veterinary certificates were transparent. He is healthy, confident, and deeply loved by our children.",
+                "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
+                "is_featured": True,
             },
             {
-                "client_name": "Dr. Elena Rostova",
-                "location": "Dubai Marina",
-                "puppy_name": "Mochi (Maltipoo)",
+                "client_name": "James & Sarah Sterling",
+                "location": "Dubai Marina, Dubai",
+                "puppy_name": "Copper",
                 "rating": 5,
-                "quote": "As someone with mild dog allergies, finding a genuine hypoallergenic puppy was crucial. Mochi doesn't shed at all and has the sweetest soul. The Al Quoz lounge viewing was private and relaxing.",
-                "avatar_url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
-                "is_featured": True
+                "quote": "The white-glove delivery concierge brought Copper directly to our apartment with his complete starter kit, microchip registration, and vaccine records. Unrivalled professionalism in the UAE.",
+                "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+                "is_featured": True,
             },
             {
-                "client_name": "Marcus & Chloe Sterling",
-                "location": "Arabian Ranches III",
-                "puppy_name": "Simba (Golden Retriever)",
+                "client_name": "Dr. Mariam K.",
+                "location": "Arabian Ranches II, Dubai",
+                "puppy_name": "Princess",
                 "rating": 5,
-                "quote": "Our children are in love with Simba. He's calm, gentle, and the 1-year genetic health guarantee gave us complete confidence. The white-glove home delivery kit was a wonderful surprise.",
-                "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-                "is_featured": True
-            },
-            {
-                "client_name": "Humaid Al-Nuaimi",
-                "location": "Downtown Dubai",
-                "puppy_name": "Chloe (Pomeranian)",
-                "rating": 5,
-                "quote": "The team was responsive on WhatsApp from minute one. They provided video check-ins and arranged a private viewing that fit my schedule. Exemplary professionalism.",
-                "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
-                "is_featured": True
-            },
-            {
-                "client_name": "Nathalie Dupont",
-                "location": "Jumeirah Islands",
-                "puppy_name": "Oliver (Cavapoo)",
-                "rating": 5,
-                "quote": "Oliver has brought so much joy into our home. Knowing that PawNest enforces zero-puppy-mill standards gave us total ethical peace of mind.",
-                "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
-                "is_featured": True
+                "quote": "As a physician, my highest priority was finding an ethical, medical-grade adoption center. The veterinary dossier and 1-year congenital guarantee gave our family total peace of mind.",
+                "avatar_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+                "is_featured": True,
             }
         ]
-
         for t in testimonials_seed:
             Testimonial.objects.update_or_create(client_name=t["client_name"], defaults=t)
-        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(testimonials_seed)} verified testimonials"))
+        self.stdout.write(self.style.SUCCESS("✓ Testimonials populated"))
 
-        # 6. 8 Gallery Items
-        gallery_seed = [
-            {
-                "title": "The Mansoor Family with Barnaby",
-                "image_url": "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80",
-                "category": "happy_family",
-                "puppy_name": "Barnaby",
-                "is_featured": True
-            },
-            {
-                "title": "Dr. Elena & Mochi First Day Home",
-                "image_url": "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=800&q=80",
-                "category": "happy_family",
-                "puppy_name": "Mochi",
-                "is_featured": True
-            },
-            {
-                "title": "Simba in the Garden",
-                "image_url": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80",
-                "category": "happy_family",
-                "puppy_name": "Simba",
-                "is_featured": True
-            },
-            {
-                "title": "Zara Safely Settled in Emirates Hills",
-                "image_url": "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=800&q=80",
-                "category": "gone_home",
-                "puppy_name": "Zara",
-                "is_featured": True
-            },
-            {
-                "title": "Rocky Handover in Jumeirah Islands",
-                "image_url": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=800&q=80",
-                "category": "gone_home",
-                "puppy_name": "Rocky",
-                "is_featured": True
-            },
-            {
-                "title": "Al Quoz VIP Puppy Socialization Room",
-                "image_url": "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
-                "category": "sanctuary",
-                "puppy_name": "Sanctuary View",
-                "is_featured": True
-            },
-            {
-                "title": "Morning Playroom Routine",
-                "image_url": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80",
-                "category": "sanctuary",
-                "puppy_name": "Nursery",
-                "is_featured": True
-            },
-            {
-                "title": "Veterinary Health Inspection Station",
-                "image_url": "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=800&q=80",
-                "category": "sanctuary",
-                "puppy_name": "Clinical Exam",
-                "is_featured": True
-            }
-        ]
-
-        for g in gallery_seed:
-            GalleryItem.objects.update_or_create(title=g["title"], defaults=g)
-        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(gallery_seed)} gallery items"))
-
-        # 7. 12 FAQs
+        # 7. FAQs
         faqs_seed = [
-            # Adoption
             {
-                "question": "How does the adoption process work?",
-                "answer": "Browse our online catalog, enquire online or via WhatsApp, schedule a private meet & greet at our Al Quoz viewing lounge, and complete the adoption paperwork with full veterinary sign-off.",
                 "category": "adoption",
+                "question": "What is the difference between Showroom Local and Imported companions?",
+                "answer": "Showroom Local puppies are already residing in our Al Quoz sanctuary and are ready for immediate private viewing and adoption. Imported companions are ethically sourced through licensed international partners in South Korea and Europe, with chauffeured white-glove arrival in 7 to 14 days.",
                 "order": 1
             },
             {
-                "question": "Can we visit your showroom in Dubai to meet the puppies in person?",
-                "answer": "Yes, absolutely! Our climate-controlled VIP Sanctuary and socialization lounge is located in Al Quoz Creative Zone 3, Dubai. We are open for appointments 7 days a week from 10:00 AM to 8:00 PM.",
-                "category": "adoption",
-                "order": 2
-            },
-            {
-                "question": "What is the difference between Local Showroom and Imported companions?",
-                "answer": "Local showroom puppies are raised in our partner UAE nurseries and ready for immediate meet & greet. Imported companions are carefully sourced from accredited European kennels with flight manifests and travel veterinary clearance.",
-                "category": "adoption",
-                "order": 3
-            },
-            # Health
-            {
-                "question": "What vaccinations and health checks are included?",
-                "answer": "Every puppy receives DHPPi and Rabies vaccinations, deworming treatments, an official 15-digit microchip registered with Dubai Municipality, and a signed health examination certificate from our veterinary partners.",
                 "category": "health",
-                "order": 1
+                "question": "Are all puppies microchipped and vaccinated before homing?",
+                "answer": "Yes. Every puppy leaves our care microchipped with Dubai Municipality registration, up-to-date with age-appropriate core vaccinations (DHPP/parvovirus), dewormed, and accompanied by a physical health book signed by a licensed UAE veterinary surgeon.",
+                "order": 2
             },
             {
-                "question": "What does the 1-Year Genetic Health Guarantee cover?",
-                "answer": "Our legally binding 1-year guarantee protects against congenital and hereditary health disorders affecting life expectancy, such as congenital heart defects or severe hip dysplasia.",
                 "category": "health",
-                "order": 2
-            },
-            {
-                "question": "Which breeds are hypoallergenic and good for allergy sufferers?",
-                "answer": "Maltipoos, Toy Poodles, and Cavapoos are our most popular low-dander, low-shedding breeds well-suited for families with mild to moderate dog allergies.",
-                "category": "health",
+                "question": "What does the 1-Year Health Guarantee cover?",
+                "answer": "Our guarantee covers any life-threatening congenital or hereditary conditions for 12 months from the date of adoption. In the unforeseen event of a hereditary diagnosis, we provide complimentary veterinary treatment support or companion replacement.",
                 "order": 3
             },
-            # Delivery
             {
-                "question": "Do you deliver to Abu Dhabi, Sharjah, and other Emirates?",
-                "answer": "Yes! We offer chauffeur-driven, climate-controlled white-glove pet delivery across all 7 Emirates: Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, and Fujairah.",
                 "category": "delivery",
-                "order": 1
-            },
-            {
-                "question": "How quickly can my puppy be delivered?",
-                "answer": "Available local showroom puppies can be delivered within 24 to 48 hours following final veterinary checkout. You can also pick up directly from our Al Quoz lounge.",
-                "category": "delivery",
-                "order": 2
-            },
-            {
-                "question": "What comes in the PawNest Luxury Starter Kit?",
-                "answer": "Every companion arrives with premium Royal Canin puppy food, a memory-foam orthopedic bed, scented blanket from the mother, stainless steel feeding bowls, chew toys, leash, and collar.",
-                "category": "delivery",
-                "order": 3
-            },
-            # General
-            {
-                "question": "Are your pricing fees fully transparent?",
-                "answer": "Yes, 100%. All adoption fees are clearly stated in UAE Dirhams (AED) and include 5% UAE VAT, microchipping, vaccinations, health certifications, and initial starter kit with no hidden surprises.",
-                "category": "general",
-                "order": 1
-            },
-            {
-                "question": "Do you support payment or online card checkouts?",
-                "answer": "No. PawNest is an ethical adoption catalog and lead-generation portal. We do not process online transactions; all adoptions involve direct counselor consultation and in-person or verified bank settlement.",
-                "category": "general",
-                "order": 2
-            },
-            {
-                "question": "What ongoing post-adoption support is provided?",
-                "answer": "We provide lifetime support including direct telephone and WhatsApp access to our pet nutritionists and trainers, as well as a complimentary 7-day veterinary checkup voucher.",
-                "category": "general",
-                "order": 3
+                "question": "How does chauffeured white-glove delivery work in the UAE?",
+                "answer": "We offer climate-controlled chauffeured transport across all seven emirates (Dubai, Abu Dhabi, Sharjah, Ajman, RAK, UAQ, Fujairah). A senior puppy care counselor accompanies your puppy directly to your doorstep with their VIP travel crate, food transition pack, and registration dossier.",
+                "order": 4
             }
         ]
-
         for f in faqs_seed:
             FAQ.objects.update_or_create(question=f["question"], defaults=f)
-        self.stdout.write(self.style.SUCCESS(f"✓ Created {len(faqs_seed)} FAQs across 4 categories"))
-        self.stdout.write(self.style.SUCCESS("✨ Database seeding complete!"))
+        self.stdout.write(self.style.SUCCESS("✓ FAQs populated"))
+
+        # 8. Happy Families Gallery
+        gallery_seed = [
+            {
+                "title": "Max & The Al-Nuaimi Family in Palm Jumeirah",
+                "puppy_name": "Max (Maltipoo)",
+                "category": "happy_family",
+                "image_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80",
+                "is_featured": True,
+            },
+            {
+                "title": "Copper with James & Sarah in Dubai Marina",
+                "puppy_name": "Copper (Cavapoo)",
+                "category": "happy_family",
+                "image_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+                "is_featured": True,
+            },
+            {
+                "title": "Ace Settling In Downtown Dubai",
+                "puppy_name": "Ace (Pomeranian)",
+                "category": "happy_family",
+                "image_url": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=800&q=80",
+                "is_featured": True,
+            }
+        ]
+        for g in gallery_seed:
+            GalleryItem.objects.update_or_create(title=g["title"], defaults=g)
+        self.stdout.write(self.style.SUCCESS("✓ Gallery items populated"))
+
+        self.stdout.write(self.style.SUCCESS("🎉 PawNest Dubai database seeding finished successfully!"))
