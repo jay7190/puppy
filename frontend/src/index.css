@@ -3,13 +3,19 @@
 @tailwind utilities;
 
 @layer base {
-  body {
+  html, body {
     background-color: #FFFDF8;
     color: #2A1E17;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Figtree', 'Plus Jakarta Sans', sans-serif;
+    cursor: url('/cursor/paw.svg') 9 6, auto;
   }
+  
+  a, button, summary, label[for], [role="button"], [role="tab"], select, input[type="checkbox"], input[type="radio"], input[type="submit"] {
+    cursor: url('/cursor/paw-press.svg') 9 6, pointer;
+  }
+
   h1, h2, h3, h4 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Fraunces', 'Playfair Display', Georgia, serif;
   }
 }
 

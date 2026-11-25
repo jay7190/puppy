@@ -4,6 +4,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import FloatingWhatsApp from './components/common/FloatingWhatsApp';
 import MobileBottomBar from './components/common/MobileBottomBar';
+import IntroCurtain from './components/common/IntroCurtain';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Route-level code-splitting with React.lazy
@@ -49,7 +50,8 @@ function NotFoundPage() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-cream-100 text-brown-900 selection:bg-apricot-500 selection:text-white">
+      <div className="min-h-screen flex flex-col bg-[#FFFDF8] text-[#2A170E] selection:bg-[#F2BE6B] selection:text-[#2A170E]">
+        <IntroCurtain />
         <Navbar />
         
         <main id="main-content" className="flex-1">
