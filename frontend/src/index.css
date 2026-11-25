@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  h1, h2, h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+.luxury-gradient {
+  background: linear-gradient(135deg, #1A1715 0%, #2A2521 100%);
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #D5B067 0%, #C79A42 50%, #A97C2D 100%);
+}
+
+.gold-text-gradient {
+  background: linear-gradient(135deg, #D5B067 0%, #C79A42 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

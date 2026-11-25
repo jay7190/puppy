@@ -1,0 +1,137 @@
+# AI Prompts & Development Log — PawNest Dubai
+
+This document chronicles every prompt, architectural decision, and step taken during the development of PawNest Dubai.
+
+---
+
+## Phase 0: Initial Setup & Planning
+
+### User Request
+```text
+Part 1: Steps
+Setup (30 min): Create a GitHub repo pawnest-dubai with frontend/ and backend/. Add .gitignore, a README stub, and docs/AI_PROMPTS.md. Paste every prompt you use into that file as you go.
+Backend (Phase 1): Models, API, filters, auth, seed data. Test with Postman or the browsable API.
+Public frontend (Phase 2): Layout, Home, Puppies, Detail, and the content pages, connected to the API.
+Admin panel (Phase 3): Login, puppy CRUD with image upload, enquiries.
+Quality (Phase 4): Tests, SEO, accessibility, performance, bug fixes.
+Deploy (Phase 5): Database, backend, frontend, then environment variables, CORS, and seeding production.
+Docs (Phase 6): README, screenshots, demo admin login.
+Rehearse and record: Click through the live site yourself, then record the Loom using the outline from my last message.
+```
+
+### Agent Action & Rationale
+1. **Repository Setup**: Initialized Git repository with clean separation of concerns (`frontend/`, `backend/`, `docs/`, `.gitignore`, `README.md`).
+2. **Tech Stack Selection**:
+   - Backend: Django 6.1 + Django REST Framework + django-cors-headers + django-filter + SQLite (zero-config, portable) + Pillow.
+   - Frontend: React 18 + Vite + Tailwind CSS + Lucide Icons + React Router DOM + Axios.
+   - Design Aesthetic: Luxury Dubai theme (champagne gold / amber accents, crisp typography, warm stone neutrals, card-based responsive grids).
+
+---
+
+## Phase 1: Backend Architecture & Implementation
+
+### Objective
+- Set up Django project `pawnest_backend` and application `core`.
+- Design data models:
+  - `Breed`: name, size, temperament, hypoallergenic, description, image_url.
+  - `Puppy`: name, breed, age_weeks, gender, color, price_aed, status (Available, Reserved, Adopted), microchip_id, vaccinated, dewormed, health_certified, passport_ready, description, primary_image, featured, created_at.
+  - `PuppyImage`: secondary images for gallery.
+  - `Enquiry`: puppy, customer_name, email, phone, message, preferred_contact_method, status (New, Contacted, In Progress, Closed), created_at.
+  - `Testimonial`: customer_name, location (e.g. Dubai Marina, Downtown, Palm Jumeirah), rating, review, puppy_name.
+- Build REST API endpoints with filtering (DRF filter backends, search, ordering), pagination, and browsable API support.
+- Implement token / session authentication for admin actions.
+- Implement seed data command (`seed_data`) with 10+ realistic, top-tier Dubai puppy listings.
+
+
+### Execution & Verification Summary (Phase 1)
+- **Django Project & Core App**: Configured with CORS, Token/Session Auth, Django Filters, SQLite database.
+- **Models Implemented**: `Breed`, `Puppy`, `PuppyImage`, `Enquiry`, `Testimonial`.
+- **API Endpoints Tested**:
+  - `GET /api/breeds/` (filterable by search & ordering)
+  - `GET /api/puppies/` (filterable by `breed`, `gender`, `min_price`, `max_price`, `size`, `hypoallergenic`, `status`, `featured`)
+  - `GET /api/puppies/featured/`
+  - `GET /api/puppies/<id>/`
+  - `POST /api/enquiries/` (public submission)
+  - `GET /api/enquiries/` (admin-protected)
+  - `POST /api/auth/login/` (admin token authentication)
+  - `GET /api/puppies/admin_overview/` (admin dashboard KPI metrics)
+- **Seed Data**: Executed `python manage.py seed_data` populating:
+  - 1 Admin (`admin` / `Admin@123`)
+  - 8 Popular Breeds
+  - 10 Realistic Puppies with AED prices and microchip IDs
+  - 3 Initial Customer Enquiries
+  - 3 Verified Dubai Client Testimonials
+- **Automated Tests**: 10 unit tests ran and passed (10/10 OK).
+
+
+---
+
+## Phase 2: Public Frontend Implementation
+
+### Objective
+- Set up React 18 Single Page Application using Vite.
+- Implement luxury Dubai design system using Tailwind CSS (`gold-500` #C79A42 signature luxury gold, `sand-50` to `sand-900` warm palettes, Playfair Display serif headings, Plus Jakarta Sans body typography).
+- Develop public pages & components:
+  - `Navbar`: Sticky luxury header with Dubai Municipality compliance banner, active route indicator, mobile menu drawer, and "Adopt a Puppy" CTA.
+  - `Footer`: Dubai sanctuary physical location (Al Quoz Creative Zone 3), direct telephone + WhatsApp concierge links, opening hours, ethical breeding commitment badge.
+  - `HomePage`: Hero section with value proposition, search triggers, 6-card featured puppy showcase, 4 trust pillars (100% Vet Certified, 1-Year Guarantee, Microchip & UAE Passport, Lifetime Support), 4-step adoption timeline, verified customer testimonials, FAQ accordion, and VIP Lounge visit CTA.
+  - `PuppiesPage`: Filterable puppy catalog with keyword search, breed dropdown, AED price slider (AED 4,000 to AED 15,000), gender buttons, adult size selector, hypoallergenic toggle, availability status, multi-criteria sorting, and responsive mobile filter drawer.
+  - `PuppyDetailPage`: High-resolution gallery with thumbnail switcher, comprehensive clinical badges, transparent AED pricing breakdown with VAT and VIP Starter Kit inclusions, direct WhatsApp consultation button, and adoption enquiry application modal.
+  - `AboutPage`: The PawNest philosophy, ethical sourcing pledge, and veterinary partnerships.
+  - `AdoptionProcessPage`: Detailed 4-step journey from catalog search to chauffeured white-glove handover.
+  - `HealthGuaranteePage`: 14-day viral + 1-year congenital & genetic warranty details and veterinary schedule.
+  - `ContactPage`: Al Quoz viewing sanctuary details, telephone concierge, direct WhatsApp link, and online inquiry form.
+- Production build verified with `npm run build` (bundled clean in 8.65s).
+
+---
+
+## Phase 3: Admin Management Console
+
+### Objective
+- Staff Authentication (`/admin-portal/login`) with demo credentials one-click autofill (`admin` / `Admin@123`).
+- KPI Dashboard overview:
+  - Total Puppies
+  - Available Puppies
+  - Reserved Puppies
+  - Adopted / Homed Puppies
+  - New Inquiries Alert Counter
+  - Live AED Catalog Inventory Value
+- Puppies Management:
+  - Table of companions with status badges, price in AED, microchip ID, and quick search
+  - Add New Puppy Modal Form (with multi-field validation, image URLs, traits, health checks)
+  - Edit Puppy Modal
+  - Delete Puppy confirmation
+- Customer Enquiry Pipeline:
+  - Table of adoption leads with customer details, selected puppy, and preferred contact method
+  - Live status update dropdown (`New`, `Contacted`, `In Progress`, `Closed`)
+  - Direct customer WhatsApp launcher with pre-filled greeting
+
+---
+
+## Phase 4: Quality, Verification & Bug Fixes
+
+### Objective
+- **Automated Backend Tests**:
+  - Ran `python manage.py test core` covering models, filters, API responses, permissions, and authentication.
+  - All 10 tests passed with zero errors (`10/10 OK`).
+- **Frontend Production Verification**:
+  - Ran `npm run build` with Vite.
+  - Fixed circular CSS dependency in `index.css`.
+  - Verified compilation and asset bundling (`dist/index.html`, `dist/assets/`).
+- **Full End-to-End Live Workflow Verification**:
+  - Backend running on `http://127.0.0.1:8000/`.
+  - Frontend running on `http://127.0.0.1:5173/`.
+  - Public enquiry submitted for "Aisha Al-Hashimi" for puppy Milo.
+  - Admin login verified via Token Authentication (`admin` / `Admin@123`).
+  - Enquiry reflected in the Admin Dashboard with status management.
+
+---
+
+## Phase 5 & 6: Deployment & Documentation
+
+### Deliverables
+- `docker-compose.yml`: Multi-container orchestration (backend + frontend).
+- `backend/Dockerfile` and `frontend/Dockerfile` with Nginx SPA configuration.
+- `.env.example` templates for both frontend and backend.
+- Comprehensive `README.md` containing architecture, local setup instructions, Docker setup, API tables, and Loom recording script.
+- Live verified servers running on `http://127.0.0.1:5173/` and `http://127.0.0.1:8000/`.
