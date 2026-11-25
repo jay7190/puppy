@@ -239,3 +239,30 @@ Phase 5: Make it deployable. Backend for Render/Railway (gunicorn, WhiteNoise, e
    - Create comprehensive `frontend/.env.example` and `backend/.env.example`.
 3. **Deployment Documentation**:
    - Provide a complete step-by-step production deployment checklist.
+
+
+---
+
+## Phase 6: Final Documentation & Submission Rehearsal
+
+### User Request
+```text
+Phase 6: Write the README: overview, live URL placeholder, screenshots section, features, tech stack, architecture, local and Docker setup, env variables, seed command, demo admin login, API overview, testing, deployment steps, a "Design decisions and trade-offs" section, and an "AI usage" section. Also create docs/AI_PROMPTS.md containing a placeholder structure for the prompts I used.
+```
+
+### Planned Deliverables:
+1. **README.md**:
+   - Comprehensive documentation covering project overview, vision, and live deployment URLs.
+   - Screenshots placeholder gallery showcasing key responsive views.
+   - Detailed feature breakdown: public client discovery journey & authenticated administrative CRM.
+   - Complete technical stack and architectural overview diagram.
+   - Dual setup instructions: Local development vs Docker Compose.
+   - Comprehensive environment variable reference tables for frontend and backend.
+   - Database seeding instructions (`seed_data`) and demo credentials.
+   - Full REST API reference table (versioned `/api/v1/`).
+   - Testing guide (Vitest component tests + Django REST Framework backend tests).
+   - Step-by-step production deployment guide (Render/Railway + Vercel).
+   - Architectural design decisions, security choices, and deliberate trade-offs.
+   - AI usage section detailing prompt engineering methodology and verification loop.
+2. **AI Prompts Chronicle**:
+   - Standardized documentation structure in `docs/AI_PROMPTS.md` logging all 6 development phases with prompts, architectural decisions, and verification outputs.
