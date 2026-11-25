@@ -1,19 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loginAdmin, verifyAdmin } from '../api/client';
+import { loginJWT, getProfile } from '../api/client';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [adminUser, setAdminUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('pawnest_admin_token') || null);
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('pawnest_access_token') || null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
+    const fetchUser = async () => {
       if (token) {
         try {
-          const res = await verifyAdmin();
-          setAdminUser(res.data.user);
+          const res = await getProfile();
+          setUser(res.data);
         } catch (err) {
           console.error("Token verification failed", err);
           logout();
@@ -21,26 +21,29 @@ export const AuthProvider = ({ children }) => {
       }
       setLoading(false);
     };
-    checkAuth();
+    fetchUser();
   }, [token]);
 
   const login = async (username, password) => {
-    const res = await loginAdmin({ username, password });
-    const receivedToken = res.data.token;
-    localStorage.setItem('pawnest_admin_token', receivedToken);
-    setToken(receivedToken);
-    setAdminUser(res.data.user);
+    const res = await loginJWT({ username, password });
+    const access = res.data.access;
+    const refresh = res.data.refresh;
+    localStorage.setItem('pawnest_access_token', access);
+    localStorage.setItem('pawnest_refresh_token', refresh);
+    setToken(access);
+    setUser(res.data.user);
     return res.data;
   };
 
   const logout = () => {
-    localStorage.removeItem('pawnest_admin_token');
+    localStorage.removeItem('pawnest_access_token');
+    localStorage.removeItem('pawnest_refresh_token');
     setToken(null);
-    setAdminUser(null);
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ adminUser, token, login, logout, loading, isAuthenticated: !!token }}>
+    <AuthContext.Provider value={{ user, token, login, logout, loading, isAuthenticated: !!token }}>
       {children}
     </AuthContext.Provider>
   );
