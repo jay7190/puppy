@@ -210,3 +210,32 @@ Phase 4: Review the whole project. Fix bugs, add error boundaries, improve acces
    - Run both backend tests (`python manage.py test`) and frontend tests (`npm run test`).
 6. **Weakness Audit**:
    - Document project strengths, limitations, and direct actionable remediation steps.
+
+
+---
+
+## Phase 5: Production Deployment Configuration (Render, Railway, Vercel)
+
+### User Request
+```text
+Phase 5: Make it deployable. Backend for Render/Railway (gunicorn, WhiteNoise, env-based settings, Cloudinary storage, build and start commands, render.yaml), frontend for Vercel (vercel.json with SPA rewrite, VITE_API_URL), and a step-by-step deployment checklist including migrations, seeding production, and setting ALLOWED_HOSTS, CORS and CSRF_TRUSTED_ORIGINS.
+```
+
+### Planned Deliverables:
+1. **Backend Production Configuration**:
+   - Verify `gunicorn`, `whitenoise`, `dj-database-url`, `django-cloudinary-storage`, `psycopg2-binary` in `backend/requirements.txt`.
+   - Update `backend/pawnest_backend/settings.py` for dynamic environment variables:
+     - `SECRET_KEY`, `DEBUG` (default False in production)
+     - `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` parsed from comma-separated environment variables
+     - Database configuration using `dj_database_url.config()` when `DATABASE_URL` is set, with graceful fallback to local SQLite
+     - WhiteNoise static files storage
+     - Optional Cloudinary storage integration when credentials are supplied
+   - Create `backend/build.sh` (executable build script installing packages, collecting static files, running database migrations).
+   - Create `backend/Procfile` for Railway / Heroku.
+   - Create `render.yaml` at project root with multi-service definition (Web Service + PostgreSQL Managed DB).
+2. **Frontend Production Configuration**:
+   - Create `frontend/vercel.json` with SPA routing rewrite rules.
+   - Ensure `VITE_API_URL` environment handling in `frontend/src/api/client.js`.
+   - Create comprehensive `frontend/.env.example` and `backend/.env.example`.
+3. **Deployment Documentation**:
+   - Provide a complete step-by-step production deployment checklist.

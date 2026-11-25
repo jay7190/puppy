@@ -1,0 +1,42 @@
+services:
+  # PawNest Dubai Backend API Service
+  - type: web
+    name: pawnest-dubai-backend
+    env: python
+    region: frankfurt # or oregon
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn pawnest_backend.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pawnest-dubai-db
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://pawnest-dubai.vercel.app,http://localhost:5173"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://pawnest-dubai.vercel.app,https://*.onrender.com"
+      # Cloudinary Storage (optional - uncomment when adding credentials)
+      # - key: CLOUDINARY_CLOUD_NAME
+      #   sync: false
+      # - key: CLOUDINARY_API_KEY
+      #   sync: false
+      # - key: CLOUDINARY_API_SECRET
+      #   sync: false
+
+databases:
+  # Managed PostgreSQL Database
+  - name: pawnest-dubai-db
+    region: frankfurt
+    plan: free
+    databaseName: pawnest_db
+    user: pawnest_user
