@@ -15,10 +15,11 @@ export default function PuppyCard({ puppy, onEnquire }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-brown-100">
         <img
           src={puppy.primary_image || "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80"}
-          alt={`${puppy.name} - ${puppy.breed_name}`}
+          alt={`${puppy.name} - ${puppy.gender === 'male' ? 'Male' : 'Female'} ${puppy.breed_name} puppy in Dubai`}
           width="400"
           height="300"
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
 
@@ -94,14 +95,16 @@ export default function PuppyCard({ puppy, onEnquire }) {
         <div className="grid grid-cols-2 gap-2 mt-4 pt-3">
           <Link
             to={`/puppies/${puppy.slug}`}
-            className="text-center py-2 px-3 text-xs font-semibold rounded-xl border border-brown-200 text-brown-800 hover:bg-cream-200 transition-colors"
+            aria-label={`Meet ${puppy.name}, ${puppy.age_months} month old ${puppy.breed_name}`}
+            className="text-center py-2 px-3 text-xs font-semibold rounded-xl border border-brown-200 text-brown-800 hover:bg-cream-200 transition-colors focus-visible:ring-2 focus-visible:ring-cta-500 focus-visible:outline-none"
           >
             Meet {puppy.name}
           </Link>
           <button
             onClick={() => onEnquire && onEnquire(puppy)}
             disabled={!isAvailable}
-            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all shadow-sm ${
+            aria-label={isAvailable ? `Enquire about ${puppy.name}` : `${puppy.name} is ${puppy.status}`}
+            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-cta-500 focus-visible:outline-none ${
               isAvailable
                 ? 'bg-cta-500 hover:bg-cta-600 text-white'
                 : 'bg-brown-100 text-brown-400 cursor-not-allowed'

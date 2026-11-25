@@ -95,21 +95,53 @@ export default function PuppyDetailPage() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "name": `${puppy.name} - ${puppy.breed_name}`,
-    "image": puppy.primary_image,
-    "description": puppy.description,
-    "brand": {
-      "@type": "Brand",
-      "name": siteConfig.businessName
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": puppy.price_aed,
-      "priceCurrency": siteConfig.currency,
-      "availability": isAvailable ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
-      "url": window.location.href
-    }
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": `${puppy.name} - ${puppy.breed_name}`,
+        "image": puppy.primary_image,
+        "description": puppy.description,
+        "sku": `PUP-${puppy.id}`,
+        "brand": {
+          "@type": "Brand",
+          "name": siteConfig.businessName
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": puppy.price_aed,
+          "priceCurrency": siteConfig.currency,
+          "availability": isAvailable ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+          "url": typeof window !== 'undefined' ? window.location.href : `https://pawnest.ae/puppies/${puppy.slug}`,
+          "seller": {
+            "@type": "PetStore",
+            "name": siteConfig.businessName
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://pawnest.ae"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Puppies",
+            "item": "https://pawnest.ae/puppies"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": puppy.name,
+            "item": typeof window !== 'undefined' ? window.location.href : `https://pawnest.ae/puppies/${puppy.slug}`
+          }
+        ]
+      }
+    ]
   };
 
   return (

@@ -4,6 +4,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import FloatingWhatsApp from './components/common/FloatingWhatsApp';
 import MobileBottomBar from './components/common/MobileBottomBar';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Route-level code-splitting with React.lazy
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -47,36 +48,38 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream-100 text-brown-900 selection:bg-apricot-500 selection:text-white">
-      <Navbar />
-      
-      <main id="main-content" className="flex-1">
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            {/* Public Pages */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/puppies" element={<PuppiesPage />} />
-            <Route path="/puppies/:slug" element={<PuppyDetailPage />} />
-            <Route path="/happy-families" element={<HappyFamiliesPage />} />
-            <Route path="/gone-home" element={<GoneHomePage />} />
-            <Route path="/how-it-works" element={<HowItWorksPage />} />
-            <Route path="/faq" element={<FAQPage />} />
-            <Route path="/contact" element={<ContactPage />} />
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-cream-100 text-brown-900 selection:bg-apricot-500 selection:text-white">
+        <Navbar />
+        
+        <main id="main-content" className="flex-1">
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              {/* Public Pages */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/puppies" element={<PuppiesPage />} />
+              <Route path="/puppies/:slug" element={<PuppyDetailPage />} />
+              <Route path="/happy-families" element={<HappyFamiliesPage />} />
+              <Route path="/gone-home" element={<GoneHomePage />} />
+              <Route path="/how-it-works" element={<HowItWorksPage />} />
+              <Route path="/faq" element={<FAQPage />} />
+              <Route path="/contact" element={<ContactPage />} />
 
-            {/* Admin Management Routes */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/admin-portal" element={<AdminDashboardPage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
+              {/* Admin Management Routes */}
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin-portal" element={<AdminDashboardPage />} />
+              <Route path="/admin" element={<AdminDashboardPage />} />
 
-            {/* 404 Fallback */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      </main>
+              {/* 404 Fallback */}
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </main>
 
-      <Footer />
-      <FloatingWhatsApp />
-      <MobileBottomBar />
-    </div>
+        <Footer />
+        <FloatingWhatsApp />
+        <MobileBottomBar />
+      </div>
+    </ErrorBoundary>
   );
 }

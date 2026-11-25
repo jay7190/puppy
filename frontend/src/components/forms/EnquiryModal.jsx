@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,6 +17,17 @@ const enquirySchema = z.object({
 export default function EnquiryModal({ puppy, isOpen, onClose }) {
   const [submitted, setSubmitted] = useState(false);
   const [apiError, setApiError] = useState(null);
+
+  // Close on Escape key press for keyboard accessibility
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const {
     register,
@@ -142,10 +153,11 @@ export default function EnquiryModal({ puppy, isOpen, onClose }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-brown-800 mb-1">
+                <label htmlFor="enquiry-name" className="block text-xs font-semibold text-brown-800 mb-1">
                   Full Name *
                 </label>
                 <input
+                  id="enquiry-name"
                   type="text"
                   placeholder="e.g. Tariq Mansoor"
                   {...register('name')}
@@ -158,10 +170,11 @@ export default function EnquiryModal({ puppy, isOpen, onClose }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-brown-800 mb-1">
+                  <label htmlFor="enquiry-email" className="block text-xs font-semibold text-brown-800 mb-1">
                     Email Address *
                   </label>
                   <input
+                    id="enquiry-email"
                     type="email"
                     placeholder="name@domain.ae"
                     {...register('email')}
@@ -172,10 +185,11 @@ export default function EnquiryModal({ puppy, isOpen, onClose }) {
                   {errors.email && <p className="text-[11px] text-red-600 mt-1">{errors.email.message}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-brown-800 mb-1">
+                  <label htmlFor="enquiry-phone" className="block text-xs font-semibold text-brown-800 mb-1">
                     Phone / WhatsApp *
                   </label>
                   <input
+                    id="enquiry-phone"
                     type="tel"
                     placeholder="+971 50 123 4567"
                     {...register('phone')}
@@ -188,10 +202,11 @@ export default function EnquiryModal({ puppy, isOpen, onClose }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-brown-800 mb-1">
+                <label htmlFor="enquiry-message" className="block text-xs font-semibold text-brown-800 mb-1">
                   Adoption Note / Viewing Request *
                 </label>
                 <textarea
+                  id="enquiry-message"
                   rows={3}
                   {...register('message')}
                   className={`w-full text-xs px-3.5 py-2.5 rounded-xl border ${

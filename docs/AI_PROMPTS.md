@@ -179,3 +179,34 @@ Phase 3: Build the /admin area: login, protected routes, sidebar layout, dashboa
    - 6 Breeds, 15 Puppies, 5 Testimonials, 8 Gallery Items, 12 FAQs, 1 Demo Admin (`admin` / `Admin@123`), 1 Demo Staff (`staff` / `Staff@123`).
 6. Automated Unit Tests:
    - 10 tests ran and passed (10/10 OK) in `apps.puppies.tests` and `apps.enquiries.tests`.
+
+
+---
+
+## Phase 4: Quality, Hardening, Accessibility, Tests & SEO
+
+### User Request
+```text
+Phase 4: Review the whole project. Fix bugs, add error boundaries, improve accessibility (keyboard, focus, contrast, alt text), optimise images and bundle size, add sitemap and robots.txt, add JSON-LD on puppy pages, and add the frontend component tests. Then list anything still weak and how to fix it.
+```
+
+### Planned Actions:
+1. **Error Boundaries**: Create `ErrorBoundary.jsx` and wrap the app tree with a graceful, accessible fallback UI allowing full reset/reload.
+2. **Accessibility & Contrast**:
+   - Verify and add `focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none` across buttons, inputs, links.
+   - Add `aria-label`, `aria-expanded`, `aria-modal="true"`, and `role="dialog"` to modals and mobile menus.
+   - Descriptive `alt` attributes on all puppy and gallery images (e.g., "{puppy.name} - {puppy.breed_name} puppy available in Dubai").
+   - Semantic headings hierarchy (`h1`, `h2`, `h3`).
+3. **SEO, Sitemap & JSON-LD**:
+   - `public/robots.txt` disallowing `/admin/` and allowing public routes with sitemap declaration.
+   - `public/sitemap.xml` mapping all core routes with priority and changefreq.
+   - Rich JSON-LD on `PuppyDetailPage.jsx` using Schema.org `Product` with `Offer` and availability, and on `HomePage.jsx` using `LocalBusiness` / `PetStore`.
+4. **Performance & Bundle Optimization**:
+   - Image loading optimizations: `loading="lazy"`, `decoding="async"`, and `aspect-[4/3]` to prevent CLS.
+   - Vite rollup manualChunks configuration in `vite.config.js` to split vendor dependencies cleanly (React, Router, Framer Motion, Lucide).
+5. **Frontend Testing Suite**:
+   - Install and configure Vitest + `@testing-library/react` + `jsdom`.
+   - Write unit and integration tests for `PuppyCard.test.jsx`, `EnquiryModal.test.jsx`, and `PuppyFilter.test.jsx`.
+   - Run both backend tests (`python manage.py test`) and frontend tests (`npm run test`).
+6. **Weakness Audit**:
+   - Document project strengths, limitations, and direct actionable remediation steps.
