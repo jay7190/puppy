@@ -44,9 +44,35 @@
   font-family: var(--font-shantell), cursive !important;
 }
 
-/* Hide unpositioned static pup-actor ghost layer */
+/* Live pup companion layer styling */
 .pup-layer {
-  display: none !important;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: clip;
+}
+.pup-actor {
+  will-change: transform;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.pup-actor__body {
+  transform-origin: 0 0;
+  width: 300px;
+}
+.pup-actor__body > svg {
+  width: 300px;
+  height: 240px;
+  display: block;
+}
+.pup-actor .pup-actor__body > svg :is(path, ellipse, circle) {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+html[data-pup] .pup-stop > .pup-buddy {
+  visibility: hidden;
 }
 
 @keyframes fadeIn {

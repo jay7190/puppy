@@ -192,9 +192,7 @@ The database comes pre-seeded with two staff tiers to test role permissions:
 
 ## 🚀 Local Development Setup
 
-### Option A: Standard Local Setup (Fastest)
-
-#### 1. Backend Setup
+### 1. Backend Setup
 ```powershell
 # Navigate into backend
 cd backend
@@ -217,7 +215,7 @@ python manage.py runserver 127.0.0.1:8000
 ```
 Backend API will be running at [http://127.0.0.1:8000/api/v1/](http://127.0.0.1:8000/api/v1/).
 
-#### 2. Frontend Setup
+### 2. Frontend Setup
 ```powershell
 # Open a new terminal and navigate to frontend
 cd frontend
@@ -229,26 +227,6 @@ npm install
 npm run dev
 ```
 Frontend will be running at [http://127.0.0.1:5173/](http://127.0.0.1:5173/).
-
----
-
-### Option B: Docker Compose Setup
-
-Run the entire stack with PostgreSQL using Docker:
-
-```powershell
-# From project root
-docker compose up --build
-```
-
-- Frontend: `http://localhost:80` (or `http://localhost:5173`)
-- Backend API: `http://localhost:8000/api/v1/`
-- PostgreSQL: `localhost:5432`
-
-To run the seed command inside Docker:
-```powershell
-docker compose exec backend python manage.py seed_data
-```
 
 ---
 
@@ -379,10 +357,9 @@ npm test
 
 This project was built following a structured, phase-driven methodology:
 
-1. **Prompt Chronicle**: Every user instruction, architectural decision, and execution log is chronologically documented in [`docs/AI_PROMPTS.md`](file:///d:/puppy/docs/AI_PROMPTS.md).
-2. **Phase Gating**: Strict phase boundaries (Setup ➔ Backend ➔ Public Frontend ➔ Admin Console ➔ Quality Hardening ➔ Deployment ➔ Documentation).
-3. **Automated Verification Loop**: No phase was concluded without automated test execution (`python manage.py test` and `npm test`) and production build checks (`vite build`).
-4. **Code Clarity**: Written with clear docstrings and comments tailored for interview defense and architecture walkthroughs.
+1. **Phase Gating**: Strict phase boundaries (Setup ➔ Backend ➔ Public Frontend ➔ Admin Console ➔ Quality Hardening ➔ Deployment ➔ Documentation).
+2. **Automated Verification Loop**: Test execution (`python manage.py test` and `npm test`) and production build checks (`vite build`).
+3. **Code Clarity**: Written with clear docstrings and comments tailored for interview defense and architecture walkthroughs.
 
 ---
 
