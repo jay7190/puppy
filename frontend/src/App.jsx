@@ -54,7 +54,7 @@ export default function App() {
         <IntroCurtain />
         <Navbar />
         
-        <main id="main-content" className="flex-1">
+        <div id="main-content" className="flex-1 pt-[var(--header-h)]">
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public Pages */}
@@ -76,7 +76,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
-        </main>
+        </div>
 
         <Footer />
         <FloatingWhatsApp />

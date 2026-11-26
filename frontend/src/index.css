@@ -2,21 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --header-h: 4.75rem;
+  --font-fraunces: 'Fraunces', Georgia, serif;
+  --font-shantell: 'Shantell Sans', cursive;
+  --font-figtree: 'Figtree', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-hand: 'Shantell Sans', 'Comic Sans MS', cursive;
+}
+
 @layer base {
   html, body {
     background-color: #FFFDF8;
-    color: #2A1E17;
-    font-family: 'Figtree', 'Plus Jakarta Sans', sans-serif;
+    color: #2A170E;
+    font-family: var(--font-figtree), 'Plus Jakarta Sans', sans-serif;
     cursor: url('/cursor/paw.svg') 9 6, auto;
   }
   
-  a, button, summary, label[for], [role="button"], [role="tab"], select, input[type="checkbox"], input[type="radio"], input[type="submit"] {
-    cursor: url('/cursor/paw-press.svg') 9 6, pointer;
+  a, button, summary, label[for], [role="button"], [role="tab"], select, input[type="checkbox"], input[type="radio"], input[type="submit"], .tp-sticker-chip, .tp-sketch, .btn {
+    cursor: url('/cursor/paw-press.svg') 9 6, pointer !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="range"]), textarea, [contenteditable="true"] {
+    cursor: text !important;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Fraunces', 'Playfair Display', Georgia, serif;
+    font-family: var(--font-fraunces), 'Playfair Display', Georgia, serif;
   }
+}
+
+/* Ensure Fraunces variable font features render with authentic plush curves */
+.font-plush {
+  font-family: var(--font-fraunces), serif !important;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.font-scrawl {
+  font-family: var(--font-shantell), cursive !important;
+}
+
+/* Hide unpositioned static pup-actor ghost layer */
+.pup-layer {
+  display: none !important;
 }
 
 @keyframes fadeIn {
