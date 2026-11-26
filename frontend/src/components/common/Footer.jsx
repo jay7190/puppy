@@ -47,14 +47,15 @@ export default function Footer() {
           </p>
         </div>
         <div className="order-last md:order-none md:col-span-5 md:col-start-1 md:row-start-2">
-          <div className="tp-basket">
+          <div className="tp-basket relative">
             <svg aria-hidden="true" viewBox="0 0 300 240" className="tp-basket__back">
               <ellipse cx="212" cy="145" rx="96" ry="12" className="tp-basket__hollow" />
               <path d="M116 145 A96 12 0 0 1 308 145" className="tp-basket__rim-line" />
               <path d="M116 145 A96 12 0 0 1 308 145" className="tp-basket__rim" />
             </svg>
             <div data-pup-stop="true" data-pose="snug" data-facing="right" data-act="basket" data-behind="true" data-lane="true" className="pup-stop tp-basket__pup">
-              <div className="pup-buddy" data-facing="right">
+              <div className="pup-buddy relative" data-facing="right">
+                <div className="pup-bubble" data-show="true" style={{ opacity: 1, scale: '1', display: 'block', bottom: '86%', left: '70%' }}>hm?</div>
                 <svg viewBox="0 0 300 240" style={{ overflow: 'visible' }} role="img" aria-label="Teddy, sitting snug in his basket" focusable="false">
                   <g data-p="root">
                     <ellipse data-p="shadow" cx="150" cy="230" rx="92" ry="7" fill="#2a170e" opacity="0" transform="translate(0 0) scale(1 1)" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
